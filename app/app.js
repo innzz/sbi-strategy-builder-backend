@@ -23,7 +23,7 @@ app.use((req, res, next) => {
 
 app.use(
   cors({
-    origin: "http://localhost:3000", // Your frontend URL
+    origin: "http://localhost:5173", // Your frontend URL
     methods: "GET,POST,PUT,DELETE",
     credentials: true, // Allow cookies to be sent
   })
