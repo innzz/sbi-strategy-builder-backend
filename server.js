@@ -1,11 +1,12 @@
 import express from "express";
 import dotenv from "dotenv";
 import path from "path";
+import cors from "cors";
 import { fileURLToPath } from "url";
 import { readLatestFilesAndStoreFilesInDictionaryFormat } from "./handlers/contract-handler.js";
 import apiRoutes from "./routes/index.js";
 const app = express();
-
+app.use(cors());
 // Resolve the __filename and __dirname for ES modules
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

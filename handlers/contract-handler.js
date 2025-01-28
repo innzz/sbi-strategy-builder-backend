@@ -28,8 +28,12 @@ export const readLatestFilesAndStoreFilesInDictionaryFormat = async (
     const fileType = splitfileName[0] + splitfileName[1];
 
     const fileDictionary = checkFileAndReturnFileDictionary(fileType, rows);
+    console.log(fileType);
+
+    const fileString = checkFileAndReturnFileString(fileType, rows);
 
     GlobalVar.fileDictionary[fileType] = fileDictionary[fileType];
+    GlobalVar.fileStringData[fileType] = fileString[fileType];
   });
 };
 
@@ -76,7 +80,7 @@ async function extractRowsFromLatestFile(latest_Filename_And_Path) {
         );
         return;
       }
-      const rows = data.split("\n").slice(1, 10);
+      const rows = data.split("\n");
       // const rows = data.split("\n");
       resolve(rows);
     });
@@ -88,10 +92,10 @@ function checkFileAndReturnFileDictionary(fileType, rows) {
   let fileData;
   switch (fileType) {
     case "NSEFO":
-      fileData = read_Data_From_NFO_File(rows);
+      fileData = return_Dictionary_From_NFO_File(rows);
       break;
     case "NSECM":
-      fileData = read_Data_From_NCM_File(rows);
+      fileData = return_Dictionary_From_NCM_File(rows);
       break;
     default:
       break;
@@ -103,8 +107,27 @@ function checkFileAndReturnFileDictionary(fileType, rows) {
 
   return fileDictionary;
 }
+function checkFileAndReturnFileString(fileType, rows) {
+  let fileData = {};
+  let fileDataString = "";
 
-function read_Data_From_NFO_File(rows) {
+  switch (fileType) {
+    case "NSEFO":
+      fileDataString = return_String_From_NFO_File(rows);
+      break;
+    case "NSECM":
+      fileDataString = return_String_From_NCM_File(rows);
+      break;
+    default:
+      break;
+  }
+  // console.log(fi);
+
+  fileData[fileType] = fileDataString;
+
+  return fileData;
+}
+function return_Dictionary_From_NFO_File(rows) {
   const TOKEN_INDEX = 0;
   const OPTION_INDEX = 6;
   const EXPIRY_INDEX = 4;
@@ -153,7 +176,7 @@ function read_Data_From_NFO_File(rows) {
   return EntireRowsData_NFO;
 }
 
-function read_Data_From_NCM_File(rows) {
+function return_Dictionary_From_NCM_File(rows) {
   const TOKEN_INDEX = 0;
   const OPTION_INDEX = null;
   const EXPIRY_INDEX = null;
@@ -181,5 +204,53 @@ function read_Data_From_NCM_File(rows) {
 
     return acc;
   }, {});
+  return EntireRowsData_NCM;
+}
+
+function return_String_From_NFO_File(rows) {
+  const TOKEN_INDEX = 0;
+  const OPTION_INDEX = 6;
+  const EXPIRY_INDEX = 4;
+  const NAME_INDEX = 3;
+  const STRIKE_INDEX = 5;
+  const LOT_SIZE_INDEX = 9;
+  const MULTIPLIER_INDEX = 71;
+  const MAX_TRADE_QTY_INDEX = 40;
+
+  // ***** This below function will return object *****
+
+  const EntireRowsData_NFO = rows?.reduce((acc, data, i) => {
+    const parts = data.split(",");
+    acc[
+      `${parts[TOKEN_INDEX]}`
+    ] = `${parts[TOKEN_INDEX]}^${parts[OPTION_INDEX]}^${parts[EXPIRY_INDEX]}^${parts[NAME_INDEX]}^${parts[STRIKE_INDEX]}^${parts[LOT_SIZE_INDEX]}^${parts[LOT_SIZE_INDEX]}^${parts[MULTIPLIER_INDEX]}^${parts[MAX_TRADE_QTY_INDEX]}`;
+
+    return acc;
+  }, {});
+  return EntireRowsData_NFO;
+}
+
+function return_String_From_NCM_File(rows) {
+  const TOKEN_INDEX = 0;
+  const OPTION_INDEX = null;
+  const EXPIRY_INDEX = null;
+  const NAME_INDEX = 1;
+  const FNAME_INDEX = 3;
+  const STRIKE_INDEX = null;
+  const LOT_SIZE_INDEX = 5;
+  const MULTIPLIER_INDEX = null;
+  const MAX_TRADE_QTY_INDEX = 33;
+
+  const EntireRowsData_NCM = rows?.reduce((acc, data, i) => {
+    const parts = data.split(",");
+    acc[`${parts[TOKEN_INDEX]}`] = `${parts[TOKEN_INDEX]}^${""}^${""}^${
+      parts[NAME_INDEX]
+    }^${parts[FNAME_INDEX]}^${""}^${parts[LOT_SIZE_INDEX]}^${""}^${
+      parts[MAX_TRADE_QTY_INDEX]
+    }`;
+
+    return acc;
+  }, {});
+
   return EntireRowsData_NCM;
 }
