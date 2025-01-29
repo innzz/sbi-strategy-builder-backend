@@ -28,7 +28,6 @@ export const readLatestFilesAndStoreFilesInDictionaryFormat = async (
     const fileType = splitfileName[0] + splitfileName[1];
 
     const fileDictionary = checkFileAndReturnFileDictionary(fileType, rows);
-    console.log(fileType);
 
     const fileString = checkFileAndReturnFileString(fileType, rows);
 
