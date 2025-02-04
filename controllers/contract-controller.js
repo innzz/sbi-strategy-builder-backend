@@ -5,7 +5,8 @@ export const getContracts = (req, res) => {
   try {
     return sendSuccessResponse(
       res,
-      GlobalVar.fileStringData,
+      GlobalVar.fileDictionary,
+      // GlobalVar.fileStringData,
       // GlobalVar.extracted,
       "Successfully Fetched Contracts!",
       200
