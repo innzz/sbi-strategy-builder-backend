@@ -30,7 +30,7 @@ export const readLatestFilesAndStoreFilesInDictionaryFormat = async (
   });
   latestFilesDataOfExchanges = { ...latestFilesDataOfExchanges, NSE };
 
-  const dictionaryFormat = returnDataInDictionaryFormatOfExchange({
+  const dictionaryFormat = returnDataOfFilesInDictionaryFormatOfExchange({
     foContracts: NSE.FO,
     cmFontracts: NSE.CM,
     exhange: "NSE",
@@ -43,89 +43,6 @@ export const readLatestFilesAndStoreFilesInDictionaryFormat = async (
   });
   // console.log(Object.keys(mergedContractsOfFOAndCMFiles).length);
   GlobalVar.fileDictionary = mergedContractsOfFOAndCMFiles;
-  // await Promise.all(
-  //   filesReadingSource.map(async (file) => {
-  //     const latest_Filename_And_Path = getLatestFile({
-  //       exchangeType: file?.stockExchange_Subvalue,
-  //       folderPath: file?.folderPath,
-  //     });
-
-  //     const fileTypeName = file?.stockExchange_Subvalue.split("_")[1];
-
-  //     const someThing = await readFilesAndReturnRows({
-  //       exchange: "NSE",
-  //       fileType: fileTypeName,
-  //       fileName: latest_Filename_And_Path.fileName,
-  //       folderPath: file?.folderPath,
-  //     });
-
-  //     obj = { ["NSE"]: { ...obj["NSE"], ...someThing } };
-
-  //     const splitfileName = latest_Filename_And_Path.fileName.split("_");
-  //     const exchangeName = splitfileName[0];
-  //     const fileType = splitfileName[1];
-  //     // const fileType = exchangeName + splitfileName[1];
-
-  //     console.log({ latest_Filename_And_Path });
-
-  //     const rows = await extractRowsFromLatestFile(latest_Filename_And_Path);
-  //     // console.log(rows);
-  //     return {
-  //       ...latestFilesOfExchanges[exchangeName],
-  //       [exchangeName]: {
-  //         [fileType]: rows.length,
-  //       },
-  //     };
-
-  //     // GlobalVar.fileDictionary[fileType] = dictionaryFormat;
-  //     // // GlobalVar.fileStringData[fileType] = stringFormat;
-  //     // let NSECMDATA;
-  //     // let NSEFODATA;
-  //     // if (fileType === "NSECM") {
-  //     //   NSECMDATA = stringFormat;
-  //     // }
-
-  //     // if (fileType === "NSEFO") {
-  //     //   NSEFODATA = stringFormat;
-  //     // }
-
-  //     // GlobalVar.fileStringData[fileType] = NSEFODATA;
-  //   })
-  // );
-
-  // console.log("ouenfuoe", latestFilesOfExchanges);
-  // console.log(obj);
-
-  // filesReadingSource.forEach(async (file) => {
-  //   const latest_Filename_And_Path = getLatestFile({
-  //     exchangeType: file?.stockExchange_Subvalue,
-  //     folderPath: file?.folderPath,
-  //   });
-
-  //   console.log({ latest_Filename_And_Path });
-
-  //   const rows = await extractRowsFromLatestFile(latest_Filename_And_Path);
-
-  //   const splitfileName = latest_Filename_And_Path.fileName.split("_");
-  //   const fileType = splitfileName[0] + splitfileName[1];
-
-  //   const { dictionaryFormat, stringFormat } =
-  //     returnDataInDictionaryAndStringFormat(fileType, rows);
-
-  //   GlobalVar.fileDictionary[fileType] = dictionaryFormat;
-  //   // GlobalVar.fileStringData[fileType] = stringFormat;
-  //   let NSECMDATA;
-  //   let NSEFODATA;
-  //   if (fileType === "NSECM") {
-  //     NSECMDATA = stringFormat;
-  //   }
-
-  //   if (fileType === "NSEFO") {
-  //     NSEFODATA = stringFormat;
-  //   }
-
-  //   GlobalVar.fileStringData[fileType] = NSEFODATA;
-  // });
 };
 
 const mergeContracts = ({ foContracts, cmContracts }) => {
@@ -266,7 +183,7 @@ function getLatestFile({ exchangeType, folderPath, fileType }) {
   return sortedDateArray.length > 0 ? sortedDateArray[0] : null;
 }
 
-function returnDataInDictionaryFormatOfExchange({
+function returnDataOfFilesInDictionaryFormatOfExchange({
   exhange,
   foContracts,
   cmFontracts,
@@ -375,7 +292,7 @@ function return_Converted_Data_From_NFO_File(rows) {
       const val = {
         tkn: parts[TOKEN_INDEX] || "-",
         opt: parts[OPTION_INDEX] || "-",
-        exp: parts[EXPIRY_INDEX] || "-",
+        exp: convertUnixToMonthYear(parts[EXPIRY_INDEX]) || "-",
         sym: parts[SYMBOL_INDEX] || "-",
         str: parts[STRIKE_INDEX] || "-",
         lot: parts[LOT_SIZE_INDEX] || "-",
@@ -471,169 +388,6 @@ function return_Converted_Data_From_NFO_File(rows) {
   };
 }
 
-// function return_Converted_Data_From_NFO_File(rows) {
-//   const TOKEN_INDEX = 0;
-//   const OPTION_TYPE_INDEX = 2;
-//   const OPTION_INDEX = 6;
-//   const EXPIRY_INDEX = 4;
-//   const SYMBOL_INDEX = 3;
-//   const STRIKE_INDEX = 5;
-//   const PRD_TO_TRADE_INDEX = 7;
-//   const LOT_SIZE_INDEX = 9;
-//   const NAME_INDEX = 18;
-//   const MULTIPLIER_INDEX = 71;
-//   const MAX_TRADE_QTY_INDEX = 40;
-
-//   // ***** This below function will return object *****
-
-//   const EntireRowsData_Dictionary_Format = rows?.reduce((acc, data, i) => {
-//     const parts = data.split(",");
-//     const key = `${parts[SYMBOL_INDEX]}`;
-//     const val = {
-//       token: parts[TOKEN_INDEX] || "not Present",
-//       option: parts[OPTION_INDEX] || "not Present",
-//       expiry: parts[EXPIRY_INDEX] || "not Present",
-//       symbol: parts[SYMBOL_INDEX] || "not Present",
-//       strike: parts[STRIKE_INDEX] || "not Present",
-//       lotSize: parts[LOT_SIZE_INDEX] || "not Present",
-//       name: parts[NAME_INDEX] || "not Present",
-//       multiplier: parts[MULTIPLIER_INDEX] || "not Present",
-//       MaxTradeQty: parts[MAX_TRADE_QTY_INDEX] || "not Present",
-//       // StockNm:parts[18] || "undefined"
-//     };
-//     if (acc[key]) {
-//       acc[key].push(val);
-//     } else {
-//       acc[key] = [val];
-//     }
-//     return acc;
-//   }, {});
-
-//   const EntireRowsData_String_Format = rows?.reduce((acc, data, i) => {
-//     const parts = data.split(",");
-//     const token = `${parts[TOKEN_INDEX]}`;
-//     const symbol = `${parts[SYMBOL_INDEX]}`;
-//     const optionType = `${parts[OPTION_TYPE_INDEX]}`;
-//     const option = `${parts[OPTION_INDEX]}`;
-
-//     if (
-//       parts[OPTION_TYPE_INDEX] === "FUTIDX" ||
-//       parts[OPTION_TYPE_INDEX] === "FUTSTK" ||
-//       parts[PRD_TO_TRADE_INDEX] === "1"
-//     ) {
-//       const val = `${parts[TOKEN_INDEX]}^${
-//         parts[OPTION_INDEX]
-//       }^${convertUnixToMonthYear(parts[EXPIRY_INDEX])}^${parts[SYMBOL_INDEX]}^${
-//         parts[STRIKE_INDEX]
-//       }^${parts[LOT_SIZE_INDEX]}^${parts[NAME_INDEX]}^${
-//         parts[LOT_SIZE_INDEX]
-//       }^${parts[MULTIPLIER_INDEX]}^${parts[MAX_TRADE_QTY_INDEX]}`;
-
-//       // if (acc[symbol] && acc[symbol][optionType]) {
-//       //   acc[symbol] = {
-//       //     ...acc[symbol],
-//       //     [optionType]: [...acc[symbol][optionType], val],
-//       //   };
-//       // } else {
-//       //   acc[symbol] = {
-//       //     ...acc[symbol],
-//       //     [optionType]: [val],
-//       //   };
-//       // }
-
-//       if (
-//         acc[symbol] &&
-//         acc[symbol][optionType] &&
-//         acc[symbol][optionType][option]
-//       ) {
-//         acc[symbol] = {
-//           ...acc[symbol],
-//           [optionType]: {
-//             ...acc[symbol][optionType],
-//             [option]: { ...acc[symbol][optionType][option], [token]: val },
-//           },
-//         };
-//       } else {
-//         if (acc[symbol] && acc[symbol][optionType]) {
-//           acc[symbol] = {
-//             ...acc[symbol],
-//             [optionType]: {
-//               ...acc[symbol][optionType],
-//               [option]: { [token]: val },
-//             },
-//           };
-//         } else {
-//           acc[symbol] = {
-//             ...acc[symbol],
-//             [optionType]: {
-//               [option]: { [token]: val },
-//             },
-//           };
-//         }
-//       }
-//     }
-
-//     return acc;
-//   }, {});
-
-//   // const EntireRowsData_String_Format_Sorted_By_Dates = Object.keys(
-//   //   EntireRowsData_String_Format
-//   // ).reduce((acc, symbol, i) => {
-//   //   const newObj = Object.keys(EntireRowsData_String_Format[symbol]).reduce(
-//   //     (accu, optionType, i) => {
-//   //       EntireRowsData_String_Format[symbol][optionType];
-//   //       return {
-//   //         ...accu,
-//   //         [optionType]: sortContractsByDates({
-//   //           currentDate: new Date(),
-//   //           contracts: EntireRowsData_String_Format[symbol][optionType],
-//   //         }),
-//   //       };
-//   //     },
-//   //     {}
-//   //   );
-//   //   return { ...acc, [symbol]: newObj };
-//   // }, {});
-
-//   const EntireRowsData_String_Format_Extracted_Strike_Prices = Object.keys(
-//     EntireRowsData_String_Format
-//   ).reduce((acc, symbol, i) => {
-//     const arr = [];
-//     Object.keys(EntireRowsData_String_Format[symbol]).forEach(
-//       (optionType, i) => {
-//         Object.keys(EntireRowsData_String_Format[symbol][optionType]).forEach(
-//           (option, i) => {
-//             Object.keys(
-//               EntireRowsData_String_Format[symbol][optionType][option]
-//             ).forEach((token, i) => {
-//               const val =
-//                 EntireRowsData_String_Format[symbol][optionType][option][
-//                   token
-//                 ].split("^");
-//               const strikePrice = val[4];
-//               arr.push(
-//                 `${strikePrice}^${symbol}^${optionType}^${option}^${token}`
-//               );
-//             });
-//           }
-//         );
-//       }
-//     );
-//     return {
-//       ...acc,
-//       [symbol]: {
-//         ...EntireRowsData_String_Format[symbol],
-//         searchQueryStrings: arr,
-//       },
-//     };
-//   }, {});
-
-//   return {
-//     dictionaryFormat: EntireRowsData_Dictionary_Format,
-//     stringFormat: EntireRowsData_String_Format_Extracted_Strike_Prices,
-//   };
-// }
-
 function return_Converted_Data_From_CM_File(rows) {
   const TOKEN_INDEX = 0;
   const SYMBOL_INDEX = 1;
@@ -700,70 +454,6 @@ function return_Converted_Data_From_CM_File(rows) {
     dictionaryFormat: EntireRowsData_Dictionary_Format,
   };
 }
-
-// function return_Converted_Data_From_CM_File(rows) {
-//   const TOKEN_INDEX = 0;
-//   const SYMBOL_INDEX = 1;
-//   const SCRTY_SRC_INDEX = 2;
-//   const OPTION_INDEX = null;
-//   const EXPIRY_INDEX = null;
-//   const NAME_INDEX = 1;
-//   const FNAME_INDEX = 3;
-//   const STRIKE_INDEX = null;
-//   const LOT_SIZE_INDEX = 5;
-//   const PRD_TO_TRD_INDEX = 16;
-//   const MAX_TRADE_QTY_INDEX = 33;
-
-//   // ***** This below function will return object *****
-
-//   const EntireRowsData_Dictionary_Format = rows?.reduce((acc, data, i) => {
-//     const parts = data.split(",");
-//     const key = `${parts[SYMBOL_INDEX]}`;
-//     const val = {
-//       token: parts[TOKEN_INDEX] || "not Present",
-//       symbol: parts[SYMBOL_INDEX] || "not Present",
-//       option: "",
-//       expiry: "",
-//       fname: parts[FNAME_INDEX] || "not Present",
-//       strike: "",
-//       lotSize: parts[LOT_SIZE_INDEX] || "not Present",
-//       multiplier: "",
-//       MaxTradeQty: parts[MAX_TRADE_QTY_INDEX] || "not Present",
-//       // StockNm:parts[18] || "undefined"
-//     };
-//     if (acc[key]) {
-//       acc[key].push(val);
-//     } else {
-//       acc[key] = [val];
-//     }
-//     return acc;
-//   }, {});
-
-//   const EntireRowsData_String_Format = rows?.reduce((acc, data, i) => {
-//     const parts = data.split(",");
-//     if (parts[SCRTY_SRC_INDEX] === "EQ" && parts[PRD_TO_TRD_INDEX] === "1") {
-//       const key = `${parts[SYMBOL_INDEX]}^${parts[FNAME_INDEX]}`;
-//       const val = `${parts[TOKEN_INDEX]}^${parts[SYMBOL_INDEX]}^${parts[FNAME_INDEX]}`;
-
-//       if (acc[key] && acc[key].CM) {
-//         acc[key] = {
-//           CM: [...acc[key].CM, val],
-//         };
-//       } else {
-//         acc[key] = {
-//           CM: [val],
-//         };
-//       }
-//     }
-
-//     return acc;
-//   }, {});
-
-//   return {
-//     dictionaryFormat: EntireRowsData_Dictionary_Format,
-//     stringFormat: EntireRowsData_String_Format,
-//   };
-// }
 
 const extractNamesFromContracts = ({ symbol, contracts }) => {
   const allNames = contracts.reduce((acc, curr, i) => {
