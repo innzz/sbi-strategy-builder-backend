@@ -22,32 +22,51 @@ export const readLatestFilesAndStoreFilesInDictionaryFormat = async (
     },
   ];
 
+  let indexfileReadingSource = {
+    fileType: "INDICES",
+    fileName: "indexTokens.csv",
+    folderPath: path.join(directoryName, "All_files"),
+  };
+
   let latestFilesDataOfExchanges = {};
 
   const { NSE } = await returnFilesDataOfExhange({
     filesReadingSource,
     exchange: "NSE",
   });
-  latestFilesDataOfExchanges = { ...latestFilesDataOfExchanges, NSE };
+
+  const { INDICES } = await returnFilesDataOfIndices({
+    indexfileReadingSource,
+  });
+
+  latestFilesDataOfExchanges = { ...latestFilesDataOfExchanges, NSE, INDICES };
 
   const dictionaryFormat = returnDataOfFilesInDictionaryFormatOfExchange({
     foContracts: NSE.FO,
     cmFontracts: NSE.CM,
+    indicesContracts: INDICES.INDICES,
     exhange: "NSE",
     // fileType: "FO",
   });
 
-  const mergedContractsOfFOAndCMFiles = mergeContracts({
+  // console.log(dictionaryFormat.NSE);
+  // console.log(dictionaryFormat.NSE.INDICES);
+
+  const mergedContracts = mergeContracts({
     foContracts: dictionaryFormat.NSE.FO,
     cmContracts: dictionaryFormat.NSE.CM,
+    indicesContracts: dictionaryFormat.NSE.INDICES,
   });
-  // console.log(Object.keys(mergedContractsOfFOAndCMFiles).length);
-  GlobalVar.fileDictionary = mergedContractsOfFOAndCMFiles;
+  // console.log(Object.keys(mergedContracts).length);
+  GlobalVar.fileDictionary = mergedContracts;
 };
 
-const mergeContracts = ({ foContracts, cmContracts }) => {
+const mergeContracts = ({ foContracts, cmContracts, indicesContracts }) => {
   let hasOptions = {};
   let notHasOptions = {};
+  let indicesWithOptions = {};
+  let indicesWithNoOptions = {};
+
   const foSymbols = Object.keys(foContracts);
   Object.keys(cmContracts).forEach((cmSymbol) => {
     const cmContract = cmContracts[cmSymbol];
@@ -70,7 +89,42 @@ const mergeContracts = ({ foContracts, cmContracts }) => {
     }
   });
 
-  const mergedContracts = { ...hasOptions, ...notHasOptions };
+  const indicesSymbols = Object.keys(indicesContracts);
+  foSymbols.forEach((foSymbol) => {
+    const foContract = foContracts[foSymbol];
+    const indexContract = indicesContracts[foSymbol];
+    const isIndex = indicesSymbols.includes(foSymbol) ? true : false;
+    if (isIndex) {
+      indicesWithOptions = {
+        ...indicesWithOptions,
+        [`${foSymbol}~${indexContract.INDEX.fname}`]: {
+          ...foContract,
+          ...indexContract,
+        },
+      };
+    }
+  });
+
+  indicesSymbols.forEach((indexSymbol) => {
+    const symBolContract = indicesContracts[indexSymbol];
+
+    const isIndexButNotHasOptions = !foSymbols.includes(indexSymbol);
+    if (isIndexButNotHasOptions) {
+      indicesWithNoOptions = {
+        ...indicesWithNoOptions,
+        [`${indexSymbol}~${symBolContract.INDEX.fname}`]: {
+          ...symBolContract,
+        },
+      };
+    }
+  });
+
+  const mergedContracts = {
+    ...hasOptions,
+    ...notHasOptions,
+    ...indicesWithOptions,
+    ...indicesWithNoOptions,
+  };
 
   const EntireRowsData_Dictionary_Format_Extracted_Strike_Prices = Object.keys(
     mergedContracts
@@ -120,6 +174,7 @@ const returnFilesDataOfExhange = async ({ filesReadingSource, exchange }) => {
         folderPath: file?.folderPath,
         fileType: file?.fileType,
       });
+      console.log({ latest_Filename_And_Path });
 
       const returnFileDataOfFileType = ({ folderPath, fileName, fileType }) =>
         new Promise((resolve, reject) => {
@@ -153,6 +208,40 @@ const returnFilesDataOfExhange = async ({ filesReadingSource, exchange }) => {
   return allFilesDataOfExhange;
 };
 
+const returnFilesDataOfIndices = async ({ indexfileReadingSource }) => {
+  let allFilesDataOfIndices = {};
+
+  const returnFileDataOfFileType = ({ folderPath, fileName, fileType }) =>
+    new Promise((resolve, reject) => {
+      const filePath = path.join(folderPath, fileName);
+      fs.readFile(filePath, "utf-8", (err, data) => {
+        if (err) {
+          console.log(`Error while reading the file : ${filePath}`, err);
+          return;
+        }
+        const rows = data.split("\n");
+        const fileDataOfFileType = { [fileType]: rows };
+        // const rows = data.split("\n");
+        resolve(fileDataOfFileType);
+      });
+    });
+
+  const fileDataOfFileType = await returnFileDataOfFileType({
+    fileName: indexfileReadingSource.fileName,
+    fileType: indexfileReadingSource.fileType,
+    folderPath: indexfileReadingSource.folderPath,
+  });
+
+  allFilesDataOfIndices = {
+    [indexfileReadingSource.fileType]: {
+      ...allFilesDataOfIndices[indexfileReadingSource.fileType],
+      ...fileDataOfFileType,
+    },
+  };
+
+  return allFilesDataOfIndices;
+};
+
 function getLatestFile({ exchangeType, folderPath, fileType }) {
   //below code  Read all files from the specified folder
   const allFiles = fs.readdirSync(folderPath);
@@ -162,7 +251,17 @@ function getLatestFile({ exchangeType, folderPath, fileType }) {
   );
   //below code  getting the Array with date in  ISO 8601 format
   const extractedDatesArray = filteredCsvFiles.map((file) => {
-    const cdate = new Date(Number(file.split("_")[3].split(".")[0])); // Extract and convert date part in string date format
+    // (+unixTimestamp + 315532800) * 1000
+    // console.log(Number(file.split("_")[3].split(".")[0]));
+    // const cdate = new Date(Number(file.split("_")[3].split(".")[0])); // Extract and convert date part in string date format
+    // const cdate = new Date(file.split("_")[3]); // Extract and convert date part in string date format
+    const dateString = file.split("_")[3];
+    // Extract day, month, and year
+    const day = parseInt(dateString.slice(0, 2), 10) + 1;
+    const month = parseInt(dateString.slice(2, 4), 10) - 1; // Months are 0-indexed in JS (0 = January)
+    const year = parseInt(dateString.slice(4, 8), 10);
+    // Create a Date object
+    const cdate = new Date(year, month, day);
     return {
       fileName: file,
       fileType,
@@ -170,6 +269,7 @@ function getLatestFile({ exchangeType, folderPath, fileType }) {
       folderPath,
     };
   });
+
   // below code  return filename which only has valid date
   const validFilesArray = extractedDatesArray
     .filter((file) => {
@@ -187,12 +287,17 @@ function returnDataOfFilesInDictionaryFormatOfExchange({
   exhange,
   foContracts,
   cmFontracts,
+  indicesContracts,
 }) {
   // if (fileType === "FO") {
   const NFOdictionaryFormat = return_Converted_Data_From_NFO_File(foContracts);
   // return { dictionaryFormat };
   // } else if (fileType === "CM") {
   const CMdictionaryFormat = return_Converted_Data_From_CM_File(cmFontracts);
+
+  const INDICESdictionaryFormat =
+    return_Converted_Data_From_Indices_File(indicesContracts);
+  // console.log(INDICESdictionaryFormat);
   // return { dictionaryFormat };
   // }
 
@@ -202,6 +307,7 @@ function returnDataOfFilesInDictionaryFormatOfExchange({
     [exhange]: {
       FO: NFOdictionaryFormat.dictionaryFormat,
       CM: CMdictionaryFormat.dictionaryFormat,
+      INDICES: INDICESdictionaryFormat.dictionaryFormat,
     },
   };
 }
@@ -443,6 +549,36 @@ function return_Converted_Data_From_CM_File(rows) {
       // } else {
       acc[key] = {
         CM: val,
+      };
+      // }
+    }
+
+    return acc;
+  }, {});
+
+  return {
+    dictionaryFormat: EntireRowsData_Dictionary_Format,
+  };
+}
+
+function return_Converted_Data_From_Indices_File(rows) {
+  const TOKEN_INDEX = 1;
+  const SYMBOL_INDEX = 0;
+  const FNAME_INDEX = 2;
+  const EXHANGE_INDEX = 3;
+
+  const EntireRowsData_Dictionary_Format = rows?.reduce((acc, data, i) => {
+    const parts = data.split(",");
+    if (parts[EXHANGE_INDEX] === "NSE") {
+      const key = `${parts[SYMBOL_INDEX]}`;
+      const val = {
+        tkn: parts[TOKEN_INDEX] || "not Present",
+        sym: parts[SYMBOL_INDEX] || "not Present",
+        fname: parts[FNAME_INDEX] || "not Present",
+      };
+
+      acc[key] = {
+        INDEX: val,
       };
       // }
     }
