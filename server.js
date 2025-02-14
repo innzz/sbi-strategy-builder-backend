@@ -20,11 +20,11 @@ readLatestFilesAndStoreFilesInDictionaryFormat(__dirname);
 app.use("/api/v1", apiRoutes);
 
 // Serve static files under /strategy
-app.use("/strategy", express.static(path.join(__dirname, "frontend", "dist")));
+app.use("/strategy", express.static(path.join(__dirname, "frontend")));
 
 // Catch-all route to serve the React app for any routes that prefix with /strategy
 app.get("/strategy/*", (req, res) => {
-  res.sendFile(path.join(__dirname, "frontend", "dist", "index.html"));
+  res.sendFile(path.join(__dirname, "frontend", "index.html"));
 });
 
 // Start the server
