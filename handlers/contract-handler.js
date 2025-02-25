@@ -289,8 +289,17 @@ function returnDataOfFilesInDictionaryFormatOfExchange({
   cmFontracts,
   indicesContracts,
 }) {
-  // if (fileType === "FO") {
+  // console.log(
+  //   // Object.keys(
+  //   foContracts
+  //   // )
+  // ); // if (fileType === "FO") {
   const NFOdictionaryFormat = return_Converted_Data_From_NFO_File(foContracts);
+  // console.log(
+  //   // Object.keys(
+  //   NFOdictionaryFormat.dictionaryFormat["NIFTY"]["OPTIDX"]["CE"]
+  //   // )
+  // );
   // return { dictionaryFormat };
   // } else if (fileType === "CM") {
   const CMdictionaryFormat = return_Converted_Data_From_CM_File(cmFontracts);
@@ -358,31 +367,6 @@ function return_Converted_Data_From_NFO_File(rows) {
   const MULTIPLIER_INDEX = 71;
   const MAX_TRADE_QTY_INDEX = 40;
 
-  // ***** This below function will return object *****
-
-  // const EntireRowsData_Dictionary_Format = rows?.reduce((acc, data, i) => {
-  //   const parts = data.split(",");
-  //   const key = `${parts[SYMBOL_INDEX]}`;
-  //   const val = {
-  //     token: parts[TOKEN_INDEX] || "not Present",
-  //     option: parts[OPTION_INDEX] || "not Present",
-  //     expiry: parts[EXPIRY_INDEX] || "not Present",
-  //     symbol: parts[SYMBOL_INDEX] || "not Present",
-  //     strike: parts[STRIKE_INDEX] || "not Present",
-  //     lotSize: parts[LOT_SIZE_INDEX] || "not Present",
-  //     name: parts[NAME_INDEX] || "not Present",
-  //     multiplier: parts[MULTIPLIER_INDEX] || "not Present",
-  //     MaxTradeQty: parts[MAX_TRADE_QTY_INDEX] || "not Present",
-  //     // StockNm:parts[18] || "undefined"
-  //   };
-  //   if (acc[key]) {
-  //     acc[key].push(val);
-  //   } else {
-  //     acc[key] = [val];
-  //   }
-  //   return acc;
-  // }, {});
-
   const EntireRowsData_Dictionary_Format = rows?.reduce((acc, data, i) => {
     const parts = data.split(",");
     const token = `${parts[TOKEN_INDEX]}`;
@@ -393,31 +377,19 @@ function return_Converted_Data_From_NFO_File(rows) {
     if (
       parts[OPTION_TYPE_INDEX] === "FUTIDX" ||
       parts[OPTION_TYPE_INDEX] === "FUTSTK" ||
-      parts[PRD_TO_TRADE_INDEX] === "1"
+      parts[PRD_TO_TRADE_INDEX] === "0"
     ) {
       const val = {
         tkn: parts[TOKEN_INDEX] || "-",
         opt: parts[OPTION_INDEX] || "-",
         exp: convertUnixToMonthYear(parts[EXPIRY_INDEX]) || "-",
         sym: parts[SYMBOL_INDEX] || "-",
-        str: parts[STRIKE_INDEX] || "-",
+        str: parts[STRIKE_INDEX] / 100 || "-",
         lot: parts[LOT_SIZE_INDEX] || "-",
         name: parts[NAME_INDEX] || "-",
         mlpr: parts[MULTIPLIER_INDEX] || "-",
         Mtq: parts[MAX_TRADE_QTY_INDEX] || "-",
       };
-
-      // if (acc[symbol] && acc[symbol][optionType]) {
-      //   acc[symbol] = {
-      //     ...acc[symbol],
-      //     [optionType]: [...acc[symbol][optionType], val],
-      //   };
-      // } else {
-      //   acc[symbol] = {
-      //     ...acc[symbol],
-      //     [optionType]: [val],
-      //   };
-      // }
 
       if (
         acc[symbol] &&
@@ -453,39 +425,6 @@ function return_Converted_Data_From_NFO_File(rows) {
 
     return acc;
   }, {});
-
-  // const EntireRowsData_Dictionary_Format_Extracted_Strike_Prices = Object.keys(
-  //   EntireRowsData_Dictionary_Format
-  // ).reduce((acc, symbol, i) => {
-  //   const arr = [];
-  //   Object.keys(EntireRowsData_Dictionary_Format[symbol]).forEach(
-  //     (optionType, i) => {
-  //       Object.keys(
-  //         EntireRowsData_Dictionary_Format[symbol][optionType]
-  //       ).forEach((option, i) => {
-  //         Object.keys(
-  //           EntireRowsData_Dictionary_Format[symbol][optionType][option]
-  //         ).forEach((token, i) => {
-  //           const strikePrice =
-  //             EntireRowsData_Dictionary_Format[symbol][optionType][option][
-  //               token
-  //             ].str;
-  //           // const strikePrice = val[4];
-  //           arr.push(
-  //             `${strikePrice}^${symbol}^${optionType}^${option}^${token}`
-  //           );
-  //         });
-  //       });
-  //     }
-  //   );
-  //   return {
-  //     ...acc,
-  //     [symbol]: {
-  //       ...EntireRowsData_Dictionary_Format[symbol],
-  //       searchQueryStrings: arr,
-  //     },
-  //   };
-  // }, {});
 
   return {
     dictionaryFormat: EntireRowsData_Dictionary_Format,
