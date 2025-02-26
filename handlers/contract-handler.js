@@ -5,6 +5,7 @@ import {
   convertUnixToMonthYear,
   sortContractsByDates,
 } from "../helpers/dateHelpers.js";
+import { restructureTheUnderlyingObject } from "../helpers/contractHelpers.js";
 
 export const readLatestFilesAndStoreFilesInDictionaryFormat = async (
   directoryName
@@ -362,6 +363,8 @@ function return_Converted_Data_From_NFO_File(rows) {
   const SYMBOL_INDEX = 3;
   const STRIKE_INDEX = 5;
   const PRD_TO_TRADE_INDEX = 7;
+  const LOT_QUANTITY_INDEX = 8;
+  const MAX_LOT_SIZE_INDEX = 40;
   const LOT_SIZE_INDEX = 9;
   const NAME_INDEX = 18;
   const MULTIPLIER_INDEX = 71;
@@ -373,6 +376,8 @@ function return_Converted_Data_From_NFO_File(rows) {
     const symbol = `${parts[SYMBOL_INDEX]}`;
     const optionType = `${parts[OPTION_TYPE_INDEX]}`;
     const option = `${parts[OPTION_INDEX]}`;
+    const lotQuantity = `${parts[LOT_QUANTITY_INDEX]}`;
+    const maxLotSize = `${parts[MAX_LOT_SIZE_INDEX]}`;
 
     if (
       parts[OPTION_TYPE_INDEX] === "FUTIDX" ||
@@ -384,8 +389,9 @@ function return_Converted_Data_From_NFO_File(rows) {
         opt: parts[OPTION_INDEX] || "-",
         exp: convertUnixToMonthYear(parts[EXPIRY_INDEX]) || "-",
         sym: parts[SYMBOL_INDEX] || "-",
-        str: parts[STRIKE_INDEX] / 100 || "-",
-        lot: parts[LOT_SIZE_INDEX] || "-",
+        str: (parts[STRIKE_INDEX] / 100).toString() || "-",
+        mxlot: (Number(maxLotSize) - 1) / lotQuantity || "-",
+        qty: lotQuantity || "-",
         name: parts[NAME_INDEX] || "-",
         mlpr: parts[MULTIPLIER_INDEX] || "-",
         Mtq: parts[MAX_TRADE_QTY_INDEX] || "-",
@@ -529,6 +535,23 @@ function return_Converted_Data_From_Indices_File(rows) {
     dictionaryFormat: EntireRowsData_Dictionary_Format,
   };
 }
+
+export const getLegsOfUnderlyingHandler = ({ underlyingName }) => {
+  const underlyingKey = Object.keys(GlobalVar.fileDictionary).filter(
+    (symbolAndName) => {
+      return (
+        symbolAndName.split("~")[0].toLowerCase() ===
+        underlyingName.toLowerCase()
+      );
+    }
+  );
+
+  const restructuredUnderlying = restructureTheUnderlyingObject(
+    GlobalVar.fileDictionary[underlyingKey]
+  );
+
+  return restructuredUnderlying;
+};
 
 const extractNamesFromContracts = ({ symbol, contracts }) => {
   const allNames = contracts.reduce((acc, curr, i) => {
