@@ -59,15 +59,79 @@ export const restructureTheUnderlyingObject = (underlying) => {
   });
 
   return restructuredUnderlying;
-  // const transformed = { FUTIDX: { XX: {} } };
-  // Object.entries(input.FUTIDX.XX).forEach(([key, obj]) => {
-  //     const expKey = obj.exp; // Get expiration value
-  //     // If the expKey doesn't exist, initialize it
-  //     if (!transformed.FUTIDX.XX[expKey]) {
-  //         transformed.FUTIDX.XX[expKey] = {};
-  //     }
-  //     // Add the object under its corresponding expKey
-  //     transformed.FUTIDX.XX[expKey][key] = obj;
-  // });
-  // console.log(transformed);
+};
+
+export const addSecondoryTokenToContract = ({
+  contracts,
+  restructuredContracts,
+}) => {
+  let finalContracts = {};
+  // console.log({ contracts });
+  Object.entries(contracts).forEach(([symBolAndName, underlyingData]) => {
+    if (!finalContracts[symBolAndName]) {
+      finalContracts[symBolAndName] = {};
+    }
+    finalContracts[symBolAndName] = underlyingData;
+    Object.entries(underlyingData).forEach(([contractType, contractData]) => {
+      if (!finalContracts[symBolAndName][contractType]) {
+        finalContracts[symBolAndName][contractType] = {};
+      }
+      finalContracts[symBolAndName][contractType] = contractData;
+      if (contractType === "OPTSTK" || contractType === "OPTIDX") {
+        Object.entries(contractData).forEach(([optionType, optionData]) => {
+          if (!finalContracts[symBolAndName][contractType][optionType]) {
+            finalContracts[symBolAndName][contractType][optionType] = {};
+          }
+          finalContracts[symBolAndName][contractType][optionType] = optionData;
+          Object.entries(optionData).forEach(([token, legData]) => {
+            if (
+              !finalContracts[symBolAndName][contractType][optionType][token]
+            ) {
+              finalContracts[symBolAndName][contractType][optionType][token] =
+                {};
+            }
+            if (optionType === "CE") {
+              const putOptionLeg =
+                restructuredContracts[symBolAndName][contractType]["PE"][
+                  legData["exp"]
+                ][legData["str"]];
+
+              if (putOptionLeg) {
+                const secondaryToken = Object.keys(
+                  restructuredContracts[symBolAndName][contractType]["PE"][
+                    legData["exp"]
+                  ][legData["str"]]
+                )[0];
+                finalContracts[symBolAndName][contractType][optionType][token] =
+                  {
+                    ...legData,
+                    sctkn: secondaryToken,
+                  };
+              }
+            } else if (optionType === "PE") {
+              const callOptionLeg =
+                restructuredContracts[symBolAndName][contractType]["CE"][
+                  legData["exp"]
+                ][legData["str"]];
+
+              if (callOptionLeg) {
+                const secondaryToken = Object.keys(
+                  restructuredContracts[symBolAndName][contractType]["CE"][
+                    legData["exp"]
+                  ][legData["str"]]
+                )[0];
+                finalContracts[symBolAndName][contractType][optionType][token] =
+                  {
+                    ...legData,
+                    sctkn: secondaryToken,
+                  };
+              }
+            }
+          });
+        });
+      }
+    });
+  });
+
+  return finalContracts;
 };

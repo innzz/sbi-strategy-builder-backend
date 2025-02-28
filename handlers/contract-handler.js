@@ -5,7 +5,10 @@ import {
   convertUnixToMonthYear,
   sortContractsByDates,
 } from "../helpers/dateHelpers.js";
-import { restructureTheUnderlyingObject } from "../helpers/contractHelpers.js";
+import {
+  addSecondoryTokenToContract,
+  restructureTheUnderlyingObject,
+} from "../helpers/contractHelpers.js";
 
 export const readLatestFilesAndStoreFilesInDictionaryFormat = async (
   directoryName
@@ -58,8 +61,27 @@ export const readLatestFilesAndStoreFilesInDictionaryFormat = async (
     cmContracts: dictionaryFormat.NSE.CM,
     indicesContracts: dictionaryFormat.NSE.INDICES,
   });
+
+  let restructuredUnderlying = {};
+  Object.entries(mergedContracts).forEach(([symbolAndName, underlyingData]) => {
+    // const [symbol, name] = symbolAndName.split("~");
+    restructuredUnderlying = {
+      ...restructuredUnderlying,
+      [symbolAndName]: restructureTheUnderlyingObject(underlyingData),
+    };
+  });
+
+  const finalContracts = addSecondoryTokenToContract({
+    contracts: mergedContracts,
+    restructuredContracts: restructuredUnderlying,
+  });
+
+  // console.log({ finalContracts });
+
   // console.log(Object.keys(mergedContracts).length);
-  GlobalVar.fileDictionary = mergedContracts;
+  GlobalVar.fileDictionary = finalContracts;
+  // GlobalVar.fileDictionary = mergedContracts;
+  // GlobalVar.fileDictionary = restructuredUnderlying;
 };
 
 const mergeContracts = ({ foContracts, cmContracts, indicesContracts }) => {
@@ -390,6 +412,7 @@ function return_Converted_Data_From_NFO_File(rows) {
         exp: convertUnixToMonthYear(parts[EXPIRY_INDEX]) || "-",
         sym: parts[SYMBOL_INDEX] || "-",
         str: (parts[STRIKE_INDEX] / 100).toString() || "-",
+        lot: 1,
         mxlot: (Number(maxLotSize) - 1) / lotQuantity || "-",
         qty: lotQuantity || "-",
         name: parts[NAME_INDEX] || "-",
