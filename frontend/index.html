@@ -9,14 +9,21 @@
     <link
       href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap"
       rel="stylesheet"
-    />
+    />
     <title>Strategy Builder</title>
-    <script type="module" crossorigin src="/strategy/assets/index-Xqfsb5UO.js"></script>
-    <link rel="stylesheet" crossorigin href="/strategy/assets/index-ZVb3PDqc.css">
+    <script type="module" crossorigin src="/strategy/assets/index-DYwBLzNX.js"></script>
+    <link rel="stylesheet" crossorigin href="/strategy/assets/index-CbepMkl6.css">
   <link rel="manifest" href="/strategy/manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="/strategy/registerSW.js"></script></head>
   <body>
+    <div id="initial-loader" class="init">
+        <img src="favicon.ico" alt="Loading..."  />
+      </div>
+    </div>
     <div id="root"></div>
     <script>
+      window.addEventListener("load", () => {
+      document.getElementById("initial-loader").style.display = "none";
+    });
       if (window.location.pathname === "/strategy") {
         window.location.replace("/strategy/");
       }
