@@ -29,7 +29,7 @@ app.use("/strategy/*", verifyUserMiddleware);
 app.use("/strategy", express.static(path.join(__dirname, "frontend")));
 
 // Catch-all route to serve the React app for any routes that prefix with /strategy
-app.get("/strategy/*", (req, res) => {
+app.get("/strategy/*", verifyUserMiddleware, (req, res) => {
   res.sendFile(path.join(__dirname, "frontend", "index.html"));
 });
 
