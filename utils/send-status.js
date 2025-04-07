@@ -4,7 +4,7 @@ export const sendSuccessResponse = (
   message = "Success",
   statusCode = 200
 ) => {
-  console.log({ statusCode });
+  // console.log({ statusCode });
   return res.status(statusCode).json({
     success: true,
     message,
