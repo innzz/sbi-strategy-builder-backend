@@ -17,7 +17,7 @@ const port = process.env.PORT || 4000;
 readLatestFilesAndStoreFilesInDictionaryFormat(__dirname);
 
 //It will serve apis
-app.use("/backend/v1", apiRoutes);
+app.use("/strategy/backend/v1", apiRoutes);
 
 // Serve static files under /strategy
 app.use("/strategy", express.static(path.join(__dirname, "frontend")));
