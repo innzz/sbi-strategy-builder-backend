@@ -10,6 +10,8 @@ import cookieParser from "cookie-parser";
 const app = express();
 app.use(cors());
 app.use(cookieParser());
+app.use(express.json()); // for parsing application/json
+app.use(express.urlencoded({ extended: true })); // for parsing application/x-www-form-urlencoded
 // Resolve the __filename and __dirname for ES modules
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

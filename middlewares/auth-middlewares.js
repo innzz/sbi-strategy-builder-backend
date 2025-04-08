@@ -8,8 +8,9 @@ const __dirname = path.dirname(
 
 //Middleware to handle auth and theming
 export const verifyUserMiddleware = async (req, res, next) => {
-  const uid = req.query.uid || req.cookies.uid;
-  const auth = req.query.auth || req.cookies.auth;
+  const uid =
+    req.query.uid || req.cookies.uid || req.headers["Authorization-Token"];
+  const auth = req.query.auth || req.cookies.auth || req.headers["UID"];
   const theme = req.query.theme;
   //   console.log("Intercepted Params:", { uid, auth, theme });
   // If no uid/auth found at all, block access
