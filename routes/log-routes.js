@@ -3,7 +3,6 @@ import fs from "fs";
 import path from "path";
 const router = express.Router();
 router.post("/", (req, res) => {
-  console.log("yees");
   const { url, params } = req.body;
   const logsDir = path.join(process.cwd(), "logs"); // <-- logs folder in project root
   const logPath = path.join(logsDir, "user-entry.log");
