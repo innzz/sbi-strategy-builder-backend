@@ -7,34 +7,35 @@ import { readLatestFilesAndStoreFilesInDictionaryFormat } from "./handlers/contr
 import apiRoutes from "./routes/index.js";
 import { verifyUserMiddleware } from "./middlewares/auth-middlewares.js";
 import cookieParser from "cookie-parser";
-const app = express();
-app.use(cors());
-app.use(cookieParser());
-app.use(express.json()); // for parsing application/json
-app.use(express.urlencoded({ extended: true })); // for parsing application/x-www-form-urlencoded
-// Resolve the __filename and __dirname for ES modules
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 dotenv.config();
+const app = express();
 const port = process.env.PORT || 9050;
-
-//It will store contracts in dictionary
+app.use(cors());
+app.use(cookieParser());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+// Store contracts
 readLatestFilesAndStoreFilesInDictionaryFormat(__dirname);
-
-//It will serve apis
+// API routes
 app.use("/strategy/backend/v1", apiRoutes);
-
-// Check user authorisation before rendering the app
-app.use("/strategy/*", verifyUserMiddleware);
-
-// Serve static files under /strategy
+// Middleware to protect frontend app routes (not static assets)
+app.use("/strategy", (req, res, next) => {
+  const isStaticAsset = req.path.match(
+    /\.(js|css|png|jpg|jpeg|svg|ico|json|map)$/
+  );
+  if (!isStaticAsset) {
+    return verifyUserMiddleware(req, res, next);
+  }
+  return next();
+});
+// Serve static files
 app.use("/strategy", express.static(path.join(__dirname, "frontend")));
-
-// Catch-all route to serve the React app for any routes that prefix with /strategy
-app.get("/strategy/*", verifyUserMiddleware, (req, res) => {
+// Catch-all to serve React app for other routes under /strategy
+app.get("/strategy/*", (req, res) => {
   res.sendFile(path.join(__dirname, "frontend", "index.html"));
 });
-
 // Start the server
 app.listen(port, () => {
   console.log(`Server running on http://localhost:${port}`);

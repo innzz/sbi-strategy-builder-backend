@@ -8,18 +8,17 @@ const __dirname = path.dirname(
 
 //Middleware to handle auth and theming
 export const verifyUserMiddleware = async (req, res, next) => {
-  const uid =
-    req.query.uid ||
-    req.query["UID"] ||
-    req.cookies.uid ||
-    req.headers["Authorization-Token"];
+  const normalizedQuery = {};
+  for (const key in req.query) {
+    normalizedQuery[key.toLowerCase()] = req.query[key];
+  }
+  const uid = normalizedQuery.uid || req.cookies.uid || req.headers["uid"];
   const auth =
-    req.query.auth ||
-    req.query["AUTH"] ||
+    normalizedQuery.auth ||
     req.cookies.auth ||
-    req.headers["UID"];
-  const theme = req.query.theme || req.query["THEME"];
-  //   console.log("Intercepted Params:", { uid, auth, theme });
+    req.headers["authorization-token"];
+  const theme = normalizedQuery.theme;
+  console.log("Intercepted Params:", { uid, auth, theme });
   // If no uid/auth found at all, block access
   if (!uid || !auth) {
     console.log("No uid/auth found. Blocking access.");
@@ -37,10 +36,11 @@ export const verifyUserMiddleware = async (req, res, next) => {
     sameSite: "strict",
     secure: false,
   };
-  if (req.query.uid || req.query.auth) {
+  if (uid && auth) {
     res.cookie("uid", uid, cookieOptions);
     res.cookie("auth", auth, cookieOptions);
     if (theme) res.cookie("theme", theme, cookieOptions);
   }
+
   next();
 };
