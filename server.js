@@ -20,6 +20,18 @@ app.use(express.urlencoded({ extended: true }));
 readLatestFilesAndStoreFilesInDictionaryFormat(__dirname);
 // API routes
 app.use("/strategy/backend/v1", apiRoutes);
+
+app.get("/strategy/env-config.js", (req, res) => {
+  res.setHeader("Content-Type", "application/javascript");
+  res.send(`
+    window.env = {
+      API_URL: "${process.env.REACT_APP_API_URL}",
+      APP_VERSION: "${process.env.REACT_APP_APP_VERSION}",
+      APP_MODE: "${process.env.REACT_APP_MODE}"
+    };
+  `);
+});
+
 // Middleware to protect frontend app routes (not static assets)
 app.use("/strategy", (req, res, next) => {
   const isStaticAsset = req.path.match(
