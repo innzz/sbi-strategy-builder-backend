@@ -5,9 +5,19 @@ import cors from "cors";
 import { fileURLToPath } from "url";
 import { readLatestFilesAndStoreFilesInDictionaryFormat } from "./handlers/contract-handler.js";
 import apiRoutes from "./routes/index.js";
-import { verifyUserMiddleware } from "./middlewares/auth-middlewares.js";
+import {
+  requireReferer,
+  verifyHost,
+  verifyUserMiddleware,
+} from "./middlewares/auth-middlewares.js";
 import cookieParser from "cookie-parser";
 import { injectEnvIntoHTML } from "./helpers/frontendHelpers.js";
+import {
+  allowedDomains,
+  allowedHosts,
+  allowedOrigins,
+  corsOptions,
+} from "./constants/auth-constants.js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -19,10 +29,33 @@ dotenv.config({ path: envPath });
 // dotenv.config();
 const app = express();
 const port = process.env.PORT || 9050;
+//Middleware: Host-header whitelist (applies to every request)
+app.use(verifyHost);
 app.use(cors());
 app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+app.use((req, res, next) => {
+  console.log("→ Incoming request:");
+  console.log("   • Host header:", req.get("Host")); // usually “example.com” or “example.com:3000”
+  console.log("   • req.hostname:", req.hostname); // stripped of port
+  console.log("   • req.originalUrl:", req.originalUrl); // path + query
+  console.log("   • Client IP:", req.ip);
+  next();
+});
+
+// Example API route
+// app.use(
+//   "/api",
+//   requireReferer,
+//   cors(corsOptions),
+//   express.json(),
+//   (req, res) => {
+//     // your API logic here
+//     res.json({ req: req.headers });
+//   }
+// );
 
 const BUILD_DIR = path.join(__dirname, "frontend");
 // Inject env once during startup
@@ -30,21 +63,30 @@ injectEnvIntoHTML(BUILD_DIR, envMode, process.env.VITE_LOCAL_BACKEND_BASE_URL);
 // Store contracts
 readLatestFilesAndStoreFilesInDictionaryFormat(__dirname);
 // API routes
-app.use("/strategy/backend/v1", apiRoutes);
+app.use("/strategy/backend/v1", requireReferer, cors(corsOptions), apiRoutes);
 
-app.get("/strategy/backend/v1/env-config.js", (req, res) => {
-  // res.sendFile(path.join(__dirname, "public", "env-config.js"));
-  const envVars = {
-    VITE_PROD_BACKEND_BASE_URL: process.env.VITE_PROD_BACKEND_BASE_URL || "",
-    VITE_LOCAL_BACKEND_BASE_URL: process.env.VITE_LOCAL_BACKEND_BASE_URL || "",
-    VITE_WEBSOCKET_URL: process.env.VITE_WEBSOCKET_URL || "",
-    VITE_MOENGAGE_APP_ID: process.env.VITE_MOENGAGE_APP_ID || "",
-    VITE_APP_REGION: process.env.VITE_APP_REGION || "",
-  };
-  res.setHeader("Content-Type", "application/javascript");
-  // JSON.stringify will quote & escape values for you
-  res.send(`window.env = ${JSON.stringify(envVars, null, 2)};`);
-});
+app.get(
+  "/strategy/backend/v1/env-config.js",
+  requireReferer,
+  cors(corsOptions),
+  (req, res) => {
+    // res.sendFile(path.join(__dirname, "public", "env-config.js"));
+    const envVars = {
+      VITE_PROD_BACKEND_BASE_URL: process.env.VITE_PROD_BACKEND_BASE_URL || "",
+      VITE_LOCAL_BACKEND_BASE_URL:
+        process.env.VITE_LOCAL_BACKEND_BASE_URL || "",
+      VITE_WEBSOCKET_URL: process.env.VITE_WEBSOCKET_URL || "",
+      VITE_MOENGAGE_APP_ID: process.env.VITE_MOENGAGE_APP_ID || "",
+      VITE_APP_REGION: process.env.VITE_APP_REGION || "",
+      ALLOWED_HOSTS: process.env.ALLOWED_HOSTS || "",
+      VITE_DEBUG_LOGS: process.env.VITE_DEBUG_LOGS || "",
+      PORT: process.env.PORT || "",
+    };
+    res.setHeader("Content-Type", "application/javascript");
+    // JSON.stringify will quote & escape values for you
+    res.send(`window.env = ${JSON.stringify(envVars, null, 2)};`);
+  }
+);
 
 // Middleware to protect frontend app routes (not static assets)
 app.use("/strategy", (req, res, next) => {

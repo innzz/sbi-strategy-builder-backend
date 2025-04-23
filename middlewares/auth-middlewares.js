@@ -1,6 +1,7 @@
 import { fileURLToPath } from "url";
 import { isValidUser } from "../handlers/user-handler.js";
 import path from "path";
+import { allowedHosts, allowedOrigins } from "../constants/auth-constants.js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(
   __filename.replace("\\middlewares\\auth-middlewares.js", "\\server.js")
@@ -44,3 +45,39 @@ export const verifyUserMiddleware = async (req, res, next) => {
 
   next();
 };
+
+//This will verify the host
+export const verifyHost = async (req, res, next) => {
+  // const host = (req.get("Host") || "").split(":")[0]; // strip port
+  const host = req.get("Host") || ""; // strip port
+  console.log({ host });
+  if (!allowedHosts.has(host)) {
+    return res.status(403).send("Forbidden: invalid Host");
+  }
+  next();
+};
+
+// :four: Referer-check for your dynamic env-config.js
+export function requireReferer(req, res, next) {
+  const referer = req.get("Referer") || "";
+  if (referer) {
+    const ok = allowedOrigins.some((origin) => referer.startsWith(origin));
+    if (!ok) {
+      return res.status(403).send("// Forbidden: invalid Referer");
+    }
+    next();
+  } else {
+    //This block can be removed if we dont want anyone to access the routes from direct browser's address bar
+    const host = req.get("Host") || "";
+    const isOkWithHttps = allowedOrigins.some((origin) =>
+      host.startsWith(origin.replace("https://", ""))
+    );
+    const isOkWithHttp = allowedOrigins.some((origin) =>
+      host.startsWith(origin.replace("http://", ""))
+    );
+    if (!isOkWithHttp && !isOkWithHttps) {
+      return res.status(403).send("// Forbidden: invalid Referer");
+    }
+    next();
+  }
+}
