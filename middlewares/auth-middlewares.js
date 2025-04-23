@@ -50,7 +50,6 @@ export const verifyUserMiddleware = async (req, res, next) => {
 export const verifyHost = async (req, res, next) => {
   // const host = (req.get("Host") || "").split(":")[0]; // strip port
   const host = req.get("Host") || ""; // strip port
-  console.log({ host });
   if (!allowedHosts.has(host)) {
     return res.status(403).send("Forbidden: invalid Host");
   }

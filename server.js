@@ -36,14 +36,14 @@ app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.use((req, res, next) => {
-  console.log("→ Incoming request:");
-  console.log("   • Host header:", req.get("Host")); // usually “example.com” or “example.com:3000”
-  console.log("   • req.hostname:", req.hostname); // stripped of port
-  console.log("   • req.originalUrl:", req.originalUrl); // path + query
-  console.log("   • Client IP:", req.ip);
-  next();
-});
+// app.use((req, res, next) => {
+//   console.log("→ Incoming request:");
+//   console.log("   • Host header:", req.get("Host")); // usually “example.com” or “example.com:3000”
+//   console.log("   • req.hostname:", req.hostname); // stripped of port
+//   console.log("   • req.originalUrl:", req.originalUrl); // path + query
+//   console.log("   • Client IP:", req.ip);
+//   next();
+// });
 
 // Example API route
 // app.use(
