@@ -62,7 +62,7 @@
 // });
 
 self.addEventListener("install", (event) => {
-  console.log("[Service Worker] Installing...");
+  // console.log("[Service Worker] Installing...");
   event.waitUntil(
     caches.open("strategy-cache").then((cache) => {
       return cache.addAll([
@@ -75,7 +75,7 @@ self.addEventListener("install", (event) => {
   );
 });
 self.addEventListener("fetch", (event) => {
-  console.log("[Service Worker] Fetching:", event.request.url);
+  // console.log("[Service Worker] Fetching:", event.request.url);
   // Ensure it handles requests to /strategy properly
   let requestUrl = new URL(event.request.url);
   if (requestUrl.pathname === "/strategy") {
