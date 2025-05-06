@@ -11,22 +11,38 @@
       rel="stylesheet"
     />
     <title>Strategy Builder</title>
-    <script type="module" crossorigin src="/strategy/assets/index-pfaEvdX2.js"></script>
-    <link rel="stylesheet" crossorigin href="/strategy/assets/index-CcCBPnLw.css">
+    <script type="module" crossorigin src="/strategy/assets/index-J4zvN3uN.js"></script>
+    <link rel="stylesheet" crossorigin href="/strategy/assets/index-D0jEup3a.css">
   </head>
   <body>
     <div id="initial-loader" class="init">
-        <img src="/strategy/favicon.ico" alt="Loading..."  />
+      <div class="custom-loader">
+        <span></span>
+        <span></span>
       </div>
     </div>
-    <div id="root"></div>
+    <div id="root"></div>
+    <script>
+      // Run theme detection BEFORE app loads
+      (function () {
+        const match = document.cookie.match(/(?:^|;\s*)theme=([^;]*)/);
+        const theme = match ? decodeURIComponent(match[1]) : null;
+        if (theme === "dark") {
+          document.documentElement.style.backgroundColor = "#242533";
+          const loaderSpans = document.querySelectorAll(".custom-loader span");
+          document.getElementsByClassName(
+            "custom-loader"
+          )[0].style.backgroundColor = "white";
+          loaderSpans.forEach((span) => {
+            span.style.backgroundColor = "white";
+          });
+        }
+      })();
+    </script>
     <script>
       window.addEventListener("load", () => {
-      document.getElementById("initial-loader").style.display = "none";
-    });
-      // if (window.location.pathname === "/strategy") {
-      //   window.location.replace("/strategy/");
-      // }
+        document.getElementById("initial-loader").style.display = "none";
+      });
     </script>
   </body>
 </html>
