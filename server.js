@@ -2,6 +2,7 @@ import express from "express";
 import dotenv from "dotenv";
 import path from "path";
 import cors from "cors";
+import fs from "fs";
 import { fileURLToPath } from "url";
 import { readLatestFilesAndStoreFilesInDictionaryFormat } from "./handlers/contract-handler.js";
 import apiRoutes from "./routes/index.js";
@@ -18,6 +19,7 @@ import {
   allowedOrigins,
   corsOptions,
 } from "./constants/auth-constants.js";
+import { GlobalVar } from "./store/GlobalVar.js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -58,12 +60,27 @@ app.use(express.urlencoded({ extended: true }));
 // );
 
 const BUILD_DIR = path.join(__dirname, "frontend");
+const LOGO_DIR = path.join(__dirname, "Company_logos");
 // Inject env once during startup
 injectEnvIntoHTML(BUILD_DIR, envMode, process.env.VITE_LOCAL_BACKEND_BASE_URL);
 // Store contracts
 readLatestFilesAndStoreFilesInDictionaryFormat(__dirname);
 // API routes
 app.use("/strategy/backend/v1", requireReferer, cors(corsOptions), apiRoutes);
+
+// This below function will read the Company Logos Folder  and will create a object with key will be starting name of file and value will be path of the file
+function createObjectWithNameandPathForImages() {
+  const files = fs.readdirSync(LOGO_DIR).reduce((acc, cur) => {
+    let stockFullName = cur.split("_")[0];
+    if (!acc[stockFullName]) {
+      acc[stockFullName] = cur;
+    }
+    return acc;
+  }, {});
+  return files;
+}
+// This below Route will serve the Logo As Static filw
+app.use("/stocks-logo", express.static(path.join(__dirname, "Company_logos")));
 
 app.get(
   "/strategy/backend/v1/env-config.js",

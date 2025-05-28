@@ -9,6 +9,7 @@ import {
   addSecondoryTokenToContract,
   restructureTheUnderlyingObject,
 } from "../helpers/contractHelpers.js";
+import { getUnderlyingLogoPath } from "../helpers/logoHelper.js";
 
 export const readLatestFilesAndStoreFilesInDictionaryFormat = async (
   directoryName
@@ -508,6 +509,9 @@ function return_Converted_Data_From_CM_File(rows) {
         tkn: parts[TOKEN_INDEX] || "not Present",
         sym: parts[SYMBOL_INDEX] || "not Present",
         fname: parts[FNAME_INDEX] || "not Present",
+        path:
+          getUnderlyingLogoPath(parts[FNAME_INDEX], parts[SYMBOL_INDEX]) ||
+          "not Present",
       };
 
       // if (acc[key] && acc[key].CM) {
