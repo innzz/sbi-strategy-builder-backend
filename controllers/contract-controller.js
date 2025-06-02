@@ -1,4 +1,5 @@
 import { getLegsOfUnderlyingHandler } from "../handlers/contract-handler.js";
+import { encryptAES } from "../handlers/encryption-handler.js";
 import { GlobalVar } from "../store/GlobalVar.js";
 import {
   sendErrorResponse,
@@ -6,10 +7,11 @@ import {
 } from "../utils/send-status.js";
 
 export const getContracts = (req, res) => {
+  const encryptedData = encryptAES(GlobalVar.fileDictionary);
   try {
     return sendSuccessResponse(
       res,
-      GlobalVar.fileDictionary,
+      encryptedData,
       "Successfully Fetched Contracts!",
       200
     );
