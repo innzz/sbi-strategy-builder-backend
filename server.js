@@ -18,6 +18,8 @@ import {
   allowedOrigins,
   corsOptions,
 } from "./constants/auth-constants.js";
+import { customLimiter } from "./middlewares/rate-limiter-middleware.js";
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -29,6 +31,7 @@ dotenv.config({ path: envPath });
 // dotenv.config();
 const app = express();
 const port = process.env.PORT || 9050;
+
 //Middleware: Host-header whitelist (applies to every request)
 app.use(verifyHost);
 app.use(cors());
@@ -62,6 +65,7 @@ const BUILD_DIR = path.join(__dirname, "frontend");
 injectEnvIntoHTML(BUILD_DIR, envMode, process.env.VITE_LOCAL_BACKEND_BASE_URL);
 // Store contracts
 readLatestFilesAndStoreFilesInDictionaryFormat(__dirname);
+
 // API routes
 app.use("/strategy/backend/v1", requireReferer, cors(corsOptions), apiRoutes);
 
@@ -88,6 +92,16 @@ app.get(
   }
 );
 
+// Middleware to add rate limit to frontend app routes (not static assets)
+app.use("/strategy", (req, res, next) => {
+  const isStaticAsset = req.path.match(
+    /\.(js|css|png|jpg|jpeg|svg|ico|json|map)$/
+  );
+  if (!isStaticAsset) {
+    return customLimiter(req, res, next);
+  }
+  return next();
+});
 // Middleware to protect frontend app routes (not static assets)
 app.use("/strategy", (req, res, next) => {
   const isStaticAsset = req.path.match(
