@@ -11,9 +11,17 @@
       rel="stylesheet"
     />
     <title>Strategy Builder</title>
-    <script type="module" crossorigin src="/strategy/assets/index-C6B_MzPG.js"></script>
-    <link rel="stylesheet" crossorigin href="/strategy/assets/index-CPukZS-X.css">
-  </head>
+    <!-- Run theme detection BEFORE app loads -->
+    <!-- <script type="module" src="/src/handlers/themeDetection.js"></script> -->
+    <script type="module" src="/strategy/helpers/themeDetection.js"></script>
+    <script type="module" crossorigin src="/strategy/assets/index-fQXxUwqT.js"></script>
+    <link rel="stylesheet" crossorigin href="/strategy/assets/index-CrmXZMX2.css">
+  
+        <script nonce="sbi12345">
+          window.envLoaded = "development" ;
+        </script>
+        <script src="http://localhost:9050/strategy/backend/v1/env-config.js"></script>
+      </head>
   <body>
     <div id="initial-loader" class="init">
       <div class="custom-loader">
@@ -22,8 +30,8 @@
       </div>
     </div>
     <div id="root"></div>
-    <!-- Run theme detection BEFORE app loads -->
-    <script>
+
+    <script nonce="sbi12345">
       window.addEventListener("load", () => {
         document.getElementById("initial-loader").style.display = "none";
       });

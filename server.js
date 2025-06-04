@@ -12,14 +12,18 @@ import {
   verifyUserMiddleware,
 } from "./middlewares/auth-middlewares.js";
 import cookieParser from "cookie-parser";
-import { injectEnvIntoHTML } from "./helpers/frontendHelpers.js";
+import {
+  injectEnvIntoHTML,
+  mutateHtmlFileWithNonce,
+} from "./helpers/frontendHelpers.js";
 import {
   allowedDomains,
   allowedHosts,
   allowedOrigins,
   corsOptions,
 } from "./constants/auth-constants.js";
-import { GlobalVar } from "./store/GlobalVar.js";
+import { customLimiter } from "./middlewares/rate-limiter-middleware.js";
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -31,6 +35,7 @@ dotenv.config({ path: envPath });
 // dotenv.config();
 const app = express();
 const port = process.env.PORT || 9050;
+
 //Middleware: Host-header whitelist (applies to every request)
 app.use(verifyHost);
 app.use(cors());
@@ -63,24 +68,30 @@ const BUILD_DIR = path.join(__dirname, "frontend");
 const LOGO_DIR = path.join(__dirname, "Company_logos");
 // Inject env once during startup
 injectEnvIntoHTML(BUILD_DIR, envMode, process.env.VITE_LOCAL_BACKEND_BASE_URL);
+const nonce = "sbi12345";
+mutateHtmlFileWithNonce(BUILD_DIR, nonce);
 // Store contracts
 readLatestFilesAndStoreFilesInDictionaryFormat(__dirname);
+
 // API routes
 app.use("/strategy/backend/v1", requireReferer, cors(corsOptions), apiRoutes);
 
 // This below function will read the Company Logos Folder  and will create a object with key will be starting name of file and value will be path of the file
-function createObjectWithNameandPathForImages() {
-  const files = fs.readdirSync(LOGO_DIR).reduce((acc, cur) => {
-    let stockFullName = cur.split("_")[0];
-    if (!acc[stockFullName]) {
-      acc[stockFullName] = cur;
-    }
-    return acc;
-  }, {});
-  return files;
-}
+// function createObjectWithNameandPathForImages() {
+//   const files = fs.readdirSync(LOGO_DIR).reduce((acc, cur) => {
+//     let stockFullName = cur.split("_")[0];
+//     if (!acc[stockFullName]) {
+//       acc[stockFullName] = cur;
+//     }
+//     return acc;
+//   }, {});
+//   return files;
+// }
 // This below Route will serve the Logo As Static filw
-app.use("/stocks-logo", express.static(path.join(__dirname, "Company_logos")));
+app.use(
+  "/strategy/stocks-logo",
+  express.static(path.join(__dirname, "Company_logos"))
+);
 
 app.get(
   "/strategy/backend/v1/env-config.js",
@@ -105,6 +116,16 @@ app.get(
   }
 );
 
+// Middleware to add rate limit to frontend app routes (not static assets)
+app.use("/strategy", (req, res, next) => {
+  const isStaticAsset = req.path.match(
+    /\.(js|css|png|jpg|jpeg|svg|ico|json|map)$/
+  );
+  if (!isStaticAsset) {
+    return customLimiter(req, res, next);
+  }
+  return next();
+});
 // Middleware to protect frontend app routes (not static assets)
 app.use("/strategy", (req, res, next) => {
   const isStaticAsset = req.path.match(

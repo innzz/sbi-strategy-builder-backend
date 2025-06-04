@@ -1,15 +1,18 @@
+import { encryptAES } from "../handlers/encryption-handler.js";
+
 export const sendSuccessResponse = (
   res,
   data = {},
   message = "Success",
   statusCode = 200
 ) => {
-  // console.log({ statusCode });
-  return res.status(statusCode).json({
+  const encryptedData = encryptAES({
     success: true,
     message,
     data,
   });
+  // console.log({ statusCode });
+  return res.status(statusCode).json(encryptedData);
 };
 
 export const sendErrorResponse = (
@@ -17,8 +20,9 @@ export const sendErrorResponse = (
   error = "An error occurred",
   statusCode = 500
 ) => {
-  return res.status(statusCode).json({
+  const encryptedData = encryptAES({
     success: false,
     message: error,
   });
+  return res.status(statusCode).json(encryptedData);
 };
