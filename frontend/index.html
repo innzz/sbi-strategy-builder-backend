@@ -9,32 +9,23 @@
     <link
       href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap"
       rel="stylesheet"
-    />
-
+    />
     <title>Strategy Builder</title>
     <!-- Run theme detection BEFORE app loads -->
     <!-- <script type="module" src="/src/handlers/themeDetection.js"></script> -->
     <script type="module" src="/strategy/helpers/themeDetection.js"></script>
-    <script
-      type="module"
-      crossorigin
-      src="/strategy/assets/index-E2_oee4u.js"
-    ></script>
-    <link
-      rel="stylesheet"
-      crossorigin
-      href="/strategy/assets/index-CHeJ1eHc.css"
-    />
-
-    <script nonce="sbi12345">
-      window.envLoaded = "development";
-    </script>
-    <script src="http://localhost:9050/strategy/backend/v1/env-config.js"></script>
-    <script nonce="sbi12345">
+    <script>
       (function cleanQueryParams() {
         try {
           const url = new URL(window.location.href);
-          const toDelete = ["uid", "auth", "theme", "lotqty", "drvflag"];
+          const toDelete = [
+            "uid",
+            "auth",
+            "theme",
+            "drvflag",
+            "lotqty",
+            "fund",
+          ];
           for (const key of toDelete) {
             const keysToDelete = [];
             for (const param of url.searchParams.keys()) {
@@ -56,6 +47,8 @@
         }
       })();
     </script>
+    <script type="module" crossorigin src="/strategy/assets/index-CHFGUnSn.js"></script>
+    <link rel="stylesheet" crossorigin href="/strategy/assets/index-CvQtCxQo.css">
   </head>
   <body>
     <div id="initial-loader" class="init">
@@ -65,8 +58,8 @@
       </div>
     </div>
     <div id="root"></div>
-
-    <script nonce="sbi12345">
+
+    <script>
       window.addEventListener("load", () => {
         document.getElementById("initial-loader").style.display = "none";
       });
