@@ -14,6 +14,7 @@ import {
 import cookieParser from "cookie-parser";
 import {
   injectEnvIntoHTML,
+  injectUserIntoHtml,
   mutateHtmlFileWithNonce,
 } from "./helpers/frontendHelpers.js";
 import {
@@ -26,6 +27,7 @@ import { customLimiter } from "./middlewares/rate-limiter-middleware.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+// console.log({ __filename });
 
 const envMode = process.env.NODE_ENV || "development";
 // Load env file based on NODE_ENV
@@ -65,10 +67,10 @@ app.use(express.urlencoded({ extended: true }));
 // );
 
 const BUILD_DIR = path.join(__dirname, "frontend");
-const LOGO_DIR = path.join(__dirname, "Company_logos");
+// const LOGO_DIR = path.join(__dirname, "Company_logos");
 // Inject env once during startup
 injectEnvIntoHTML(BUILD_DIR, envMode, process.env.VITE_LOCAL_BACKEND_BASE_URL);
-const nonce = "sbi12345";
+const nonce = process.env.NONCE || "sbi12345";
 mutateHtmlFileWithNonce(BUILD_DIR, nonce);
 // Store contracts
 readLatestFilesAndStoreFilesInDictionaryFormat(__dirname);
@@ -109,6 +111,9 @@ app.get(
       ALLOWED_HOSTS: process.env.ALLOWED_HOSTS || "",
       VITE_DEBUG_LOGS: process.env.VITE_DEBUG_LOGS || "",
       PORT: process.env.PORT || "",
+      NONCE: process.env.NONCE || "",
+      AES_KEY: process.env.AES_KEY || "",
+      AES_IV: process.env.AES_IV || "",
     };
     res.setHeader("Content-Type", "application/javascript");
     // JSON.stringify will quote & escape values for you
@@ -136,12 +141,43 @@ app.use("/strategy", (req, res, next) => {
   }
   return next();
 });
+
+// const serveInjectedHtml = (req, res) => {
+//   const html = injectUserIntoHtml(req, path.join(BUILD_DIR, "index.html"));
+//   res.send(html);
+// };
+// app.get("/strategy", serveInjectedHtml);
+// app.get("/strategy/*", serveInjectedHtml);
+
 // Serve static files
-app.use("/strategy", express.static(path.join(BUILD_DIR)));
-// Catch-all to serve React app for other routes under /strategy
-app.get("/strategy/*", (req, res) => {
+// app.use("/strategy", express.static(path.join(BUILD_DIR)));
+// Serve static files BUT prevent serving index.html
+app.use("/strategy", (req, res, next) => {
+  if (req.path === "/" || req.path === "/index.html") {
+    return next(); // Skip static serving, go to inject logic
+  }
+  express.static(BUILD_DIR)(req, res, next); // Serve static assets normally
+});
+// Inject headers into HTML for /strategy and all subpaths
+app.get("/strategy", (req, res) => {
+  // const html = injectUserIntoHtml(req, path.join(BUILD_DIR, "index.html"));
+  // res.send(html);
   res.sendFile(path.join(BUILD_DIR, "index.html"));
 });
+app.get("/strategy/*", (req, res) => {
+  // const html = injectUserIntoHtml(req, path.join(BUILD_DIR, "index.html"));
+  // res.send(html);
+  res.sendFile(path.join(BUILD_DIR, "index.html"));
+});
+// Catch-all to serve React app for other routes under /strategy
+// app.get("/strategy/*", (req, res) => {
+//   console.log("wow");
+//   // const html = path.join(App, "index.html");
+//   const html = injectUserIntoHtml(req, path.join(BUILD_DIR, "index.html"));
+//   // console.log("wow", html);
+//   // res.sendFile(path.join(BUILD_DIR, "index.html"));
+//   res.send(html);
+// });
 // Start the server
 app.listen(port, () => {
   console.log(`Server running on http://localhost:${port}`);

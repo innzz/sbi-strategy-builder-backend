@@ -9,17 +9,78 @@ const __dirname = path.dirname(
 
 //Middleware to handle auth and theming
 export const verifyUserMiddleware = async (req, res, next) => {
+  // console.log({ query: req.query, path: req.path });
+  // if (req.path === "/" || req.path === "/index.html") {
   const normalizedQuery = {};
   for (const key in req.query) {
     normalizedQuery[key.toLowerCase()] = req.query[key];
   }
-  const uid = normalizedQuery.uid || req.cookies.uid || req.headers["uid"];
+  const normalizedHeaders = {};
+  for (const key in req.headers) {
+    normalizedHeaders[key.toLowerCase()] = req.headers[key];
+  }
+  const normalizedCookies = {};
+  for (const key in req.cookies) {
+    normalizedCookies[key.toLowerCase()] = req.cookies[key];
+  }
+  // console.log({ normalizedCookies, normalizedHeaders, normalizedQuery });
+  // const uid = normalizedQuery.uid || req.cookies.uid || req.headers["uid"];
+  // const auth =
+  //   normalizedQuery.auth ||
+  //   req.cookies.auth ||
+  //   req.headers["authorization-token"];
+  // const theme = normalizedQuery.theme;
+  const uid =
+    normalizedHeaders["n-uid"] ||
+    normalizedQuery.uid ||
+    normalizedCookies.uid ||
+    null;
   const auth =
+    normalizedHeaders["n-auth"] ||
     normalizedQuery.auth ||
-    req.cookies.auth ||
-    req.headers["authorization-token"];
-  const theme = normalizedQuery.theme;
-  console.log("Intercepted Params:", { uid, auth, theme });
+    normalizedCookies.auth ||
+    null;
+  const theme =
+    normalizedHeaders["n-theme"] ||
+    normalizedQuery.theme ||
+    normalizedCookies.theme ||
+    null;
+  const lotqty =
+    normalizedHeaders["n-lotqty"] ||
+    normalizedQuery.lotqty ||
+    normalizedCookies.lotqty ||
+    null;
+  const drvflag =
+    normalizedHeaders["n-drvflag"] ||
+    normalizedQuery.drvflag ||
+    normalizedCookies.drvflag ||
+    null;
+  const fund =
+    normalizedHeaders["n-fund"] ||
+    normalizedQuery.fund ||
+    normalizedCookies.fund ||
+    null;
+  //these will be null in 1st journey and only will be passed in 2nd journey
+  // const bid =
+  //   normalizedHeaders["n-bid"] ||
+  //   normalizedQuery.bid ||
+  //   normalizedCookies.bid ||
+  //   null;
+  // const l =
+  //   normalizedHeaders["n-l"] ||
+  //   normalizedQuery.l ||
+  //   normalizedCookies.l ||
+  //   null;
+  // console.log("Intercepted Params:", {
+  //   uid,
+  //   auth,
+  //   theme,
+  //   drvflag,
+  //   lotqty,
+  //   bid,
+  //   fund,
+  //   l,
+  // });
   // If no uid/auth found at all, block access
   if (!uid || !auth) {
     console.log("No uid/auth found. Blocking access.");
@@ -37,13 +98,57 @@ export const verifyUserMiddleware = async (req, res, next) => {
     sameSite: "strict",
     secure: false,
   };
-  if (uid && auth) {
+  if (uid) {
     res.cookie("uid", uid, cookieOptions);
-    res.cookie("auth", auth, cookieOptions);
-    if (theme) res.cookie("theme", theme, cookieOptions);
   }
+  if (auth) {
+    res.cookie("auth", auth, cookieOptions);
+  }
+  if (theme) {
+    res.cookie("theme", theme, cookieOptions);
+  }
+  if (drvflag) {
+    res.cookie("drvflag", drvflag, cookieOptions);
+  }
+  if (lotqty) {
+    res.cookie("lotqty", lotqty, cookieOptions);
+  }
+  // if (bid) {
+  //   res.cookie("bid", bid, cookieOptions);
+  // }
+  if (fund) {
+    res.cookie("fund", fund, cookieOptions);
+  }
+  // if (l) {
+  //   res.cookie("l", l, cookieOptions);
+  // }
+  // if (uid && auth) {
+  //   res.cookie("uid", uid, cookieOptions);
+  //   res.cookie("auth", auth, cookieOptions);
+  //   if (theme) res.cookie("theme", theme, cookieOptions);
+  // }
 
+  // Now remove these params from URL via redirect
+  // const originalUrl = req.originalUrl.split("?")[0]; // remove query string
+  // const newQuery = { ...normalizedQuery };
+  // delete newQuery["uid"];
+  // delete newQuery["auth"];
+  // delete newQuery["theme"];
+  // delete newQuery["drvflag"];
+  // delete newQuery["lotqty"];
+  // delete newQuery["bid"];
+  // delete newQuery["fund"];
+  // delete newQuery["l"];
+  // const queryString = new URLSearchParams(newQuery).toString();
+  // const cleanUrl = queryString ? `${originalUrl}?${queryString}` : originalUrl;
+  // // if (uid || auth) {
+  // // Redirect only if there was a uid/auth
+  // return res.redirect(cleanUrl);
+  // }
   next();
+  // } else {
+  //   return;
+  // }
 };
 
 //This will verify the host

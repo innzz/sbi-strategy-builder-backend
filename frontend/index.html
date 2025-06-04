@@ -9,19 +9,54 @@
     <link
       href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap"
       rel="stylesheet"
-    />
+    />
+
     <title>Strategy Builder</title>
     <!-- Run theme detection BEFORE app loads -->
     <!-- <script type="module" src="/src/handlers/themeDetection.js"></script> -->
     <script type="module" src="/strategy/helpers/themeDetection.js"></script>
-    <script type="module" crossorigin src="/strategy/assets/index-fQXxUwqT.js"></script>
-    <link rel="stylesheet" crossorigin href="/strategy/assets/index-CrmXZMX2.css">
-  
-        <script nonce="sbi12345">
-          window.envLoaded = "development" ;
-        </script>
-        <script src="http://localhost:9050/strategy/backend/v1/env-config.js"></script>
-      </head>
+    <script
+      type="module"
+      crossorigin
+      src="/strategy/assets/index-E2_oee4u.js"
+    ></script>
+    <link
+      rel="stylesheet"
+      crossorigin
+      href="/strategy/assets/index-CHeJ1eHc.css"
+    />
+
+    <script nonce="sbi12345">
+      window.envLoaded = "development";
+    </script>
+    <script src="http://localhost:9050/strategy/backend/v1/env-config.js"></script>
+    <script nonce="sbi12345">
+      (function cleanQueryParams() {
+        try {
+          const url = new URL(window.location.href);
+          const toDelete = ["uid", "auth", "theme", "lotqty", "drvflag"];
+          for (const key of toDelete) {
+            const keysToDelete = [];
+            for (const param of url.searchParams.keys()) {
+              if (param.toLowerCase() === key.toLowerCase()) {
+                keysToDelete.push(param);
+              }
+            }
+            for (const param of keysToDelete) {
+              url.searchParams.delete(param);
+            }
+          }
+          window.history.replaceState(
+            {},
+            document.title,
+            url.pathname + url.search
+          );
+        } catch (e) {
+          console.warn("Failed to clean URL:", e);
+        }
+      })();
+    </script>
+  </head>
   <body>
     <div id="initial-loader" class="init">
       <div class="custom-loader">
@@ -30,7 +65,7 @@
       </div>
     </div>
     <div id="root"></div>
-
+
     <script nonce="sbi12345">
       window.addEventListener("load", () => {
         document.getElementById("initial-loader").style.display = "none";

@@ -1,7 +1,17 @@
 import crypto from "crypto";
+import dotenv from "dotenv";
+import path from "path";
+import { fileURLToPath } from "url";
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename.replace("\\handlers", ""));
+
+const envMode = process.env.NODE_ENV || "development";
+// Load env file based on NODE_ENV
+const envPath = path.resolve(__dirname, `.env.${envMode}`);
+dotenv.config({ path: envPath });
 // Make sure these are exactly the required lengths!
-const AES_KEY = Buffer.from("abcdefghijklmnopabcdefghijklmnop", "utf-8"); // 32 bytes
-const AES_IV = Buffer.from("abcdefghijklmnop", "utf-8"); // 16 bytes
+const AES_KEY = Buffer.from(process.env.AES_KEY, "utf-8"); // 32 bytes
+const AES_IV = Buffer.from(process.env.AES_IV, "utf-8"); // 16 bytes
 // const BASE_SECRET = "abcdefghijklmnop";
 // // Derive a 32-byte AES key and 16-byte IV from the secret
 // const AES_KEY = crypto.createHash("sha256").update(BASE_SECRET).digest(); // 32 bytes
