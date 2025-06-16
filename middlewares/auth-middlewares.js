@@ -105,7 +105,7 @@ export const verifyUserMiddleware = async (req, res, next) => {
     res.cookie("auth", auth, cookieOptions);
   }
   if (theme) {
-    res.cookie("theme", theme, cookieOptions);
+    res.cookie("theme", theme.toLowerCase(), cookieOptions);
   }
   if (drvflag) {
     res.cookie("drvflag", drvflag, cookieOptions);
