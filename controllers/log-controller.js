@@ -62,3 +62,53 @@ export const createLog = (req, res) => {
     res.json({ success: true });
   });
 };
+
+export const createUiErrorLogs = (req, res) => {
+  const { message, sourcePage, stack } = req.body;
+  function formatReadableTimestamp(date = new Date()) {
+    const options = { month: "long", day: "numeric", year: "numeric" };
+    const dateStr = date.toLocaleDateString("en-US", options);
+    let hours = date.getHours();
+    const minutes = date.getMinutes();
+    const seconds = date.getSeconds();
+    const isPM = hours >= 12;
+    hours = hours % 12 || 12; // Convert 0 to 12 for 12-hour format
+    const ampm = isPM ? "PM" : "AM";
+    return `${dateStr} | ${hours} ${ampm} ${minutes} minutes ${seconds} seconds`;
+  }
+
+  const formattedTimeString = formatReadableTimestamp();
+  const formatted = `
+→ UI Error Captured:
+• Time:      ${formattedTimeString}
+• Page:      ${sourcePage}
+• Message:   ${message}
+• Stack:
+${stack?.trim() || "N/A"}
+---------------------------------------------------
+`;
+
+  const logDir = path.join(process.cwd(), "logs");
+  const logFile = path.join(logDir, "ui-errors.log");
+  // if (!fs.existsSync(logDir)) fs.mkdirSync(logDir);
+  // fs.appendFile(logFile, formatted, (err) => {
+  //   if (err) {
+  //     console.error("Failed to write UI error log:", err);
+  //     return res.status(500).json({ success: false });
+  //   }
+  //   res.json({ success: true });
+  // });
+
+  try {
+    if (!fs.existsSync(logDir)) fs.mkdirSync(logDir, { recursive: true });
+    let existing = "";
+    if (fs.existsSync(logFile)) {
+      existing = fs.readFileSync(logFile, "utf-8");
+    }
+    fs.writeFileSync(logFile, formatted + existing, "utf-8");
+    res.status(200).json({ success: true });
+  } catch (error) {
+    console.log({ error });
+    return res.status(500).json({ success: false });
+  }
+};
