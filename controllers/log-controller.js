@@ -1,5 +1,9 @@
 import fs from "fs";
 import path from "path";
+import {
+  sendErrorResponse,
+  sendSuccessResponse,
+} from "../utils/send-status.js";
 
 // export const createLog = (req, res) => {
 //   const { url, params } = req.body;
@@ -56,10 +60,17 @@ export const createLog = (req, res) => {
   fs.appendFile(logPath, lines.join("\n"), (err) => {
     if (err) {
       console.error("Logging failed:", err);
-      return res.status(500).json({ success: false });
+      // return res.status(500).json({ success: false });
+      return sendErrorResponse(res, "Unable to add log", 500);
     }
     // console.log({ content: lines.join("\n") });
-    res.json({ success: true });
+    // res.json({ success: true });
+    return sendSuccessResponse(
+      res,
+      { success: true },
+      "Successfully Added Log!",
+      200
+    );
   });
 };
 
@@ -106,9 +117,16 @@ ${stack?.trim() || "N/A"}
       existing = fs.readFileSync(logFile, "utf-8");
     }
     fs.writeFileSync(logFile, formatted + existing, "utf-8");
-    res.status(200).json({ success: true });
+    // res.status(200).json({ success: true });
+    return sendSuccessResponse(
+      res,
+      { success: true },
+      "Successfully Added Error Log!",
+      200
+    );
   } catch (error) {
     console.log({ error });
-    return res.status(500).json({ success: false });
+    // return res.status(500).json({ success: false });
+    return sendErrorResponse(res, "Unable to add error log", 500);
   }
 };
