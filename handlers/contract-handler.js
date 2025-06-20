@@ -143,11 +143,12 @@ const mergeContracts = ({ foContracts, cmContracts, indicesContracts }) => {
     }
   });
 
+  //Uncomment below line if needs to show stocks and indices that has no options
   const mergedContracts = {
     ...hasOptions,
-    ...notHasOptions,
+    // ...notHasOptions,
     ...indicesWithOptions,
-    ...indicesWithNoOptions,
+    // ...indicesWithNoOptions,
   };
 
   const EntireRowsData_Dictionary_Format_Extracted_Strike_Prices = Object.keys(
