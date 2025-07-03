@@ -12,25 +12,30 @@ import {
 import { getUnderlyingLogoPath } from "../helpers/logoHelper.js";
 
 export const readLatestFilesAndStoreFilesInDictionaryFormat = async (
-  directoryName
+  directoryPath
 ) => {
+  const NSE_FO_Files_path = path.join(directoryPath, "FO");
+  const NSE_CM_Files_path = path.join(directoryPath, "CM");
   let filesReadingSource = [
     {
       stockExchange_Subvalue: "NSE_CM",
       fileType: "CM",
-      folderPath: path.join(directoryName, "All_files"),
+      // folderPath: path.join(directoryName, "All_files"),
+      folderPath: NSE_CM_Files_path,
     },
     {
       stockExchange_Subvalue: "NSE_FO",
       fileType: "FO",
-      folderPath: path.join(directoryName, "All_files"),
+      // folderPath: path.join(directoryName, "All_files"),
+      folderPath: NSE_FO_Files_path,
     },
   ];
 
   let indexfileReadingSource = {
     fileType: "INDICES",
     fileName: "indexTokens.csv",
-    folderPath: path.join(directoryName, "All_files"),
+    // folderPath: path.join(directoryName, "All_files"),
+    folderPath: directoryPath,
   };
 
   let latestFilesDataOfExchanges = {};

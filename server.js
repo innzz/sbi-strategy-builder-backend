@@ -73,7 +73,8 @@ injectEnvIntoHTML(BUILD_DIR, envMode, process.env.VITE_LOCAL_BACKEND_BASE_URL);
 const nonce = process.env.NONCE || "sbi12345";
 mutateHtmlFileWithNonce(BUILD_DIR, nonce);
 // Store contracts
-readLatestFilesAndStoreFilesInDictionaryFormat(__dirname);
+const BOD_Directorypath = process.env.BOD_DIRECTORY_PATH;
+readLatestFilesAndStoreFilesInDictionaryFormat(BOD_Directorypath);
 
 // API routes
 app.use("/strategy/backend/v1", requireReferer, cors(corsOptions), apiRoutes);
