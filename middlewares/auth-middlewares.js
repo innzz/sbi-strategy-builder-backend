@@ -2,6 +2,7 @@ import { fileURLToPath } from "url";
 import { isValidUser } from "../handlers/user-handler.js";
 import path from "path";
 import { allowedHosts, allowedOrigins } from "../constants/auth-constants.js";
+import { createUserEntryLog } from "../handlers/log-handler.js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(
   __filename.replace("\\middlewares\\auth-middlewares.js", "\\server.js")
@@ -98,26 +99,43 @@ export const verifyUserMiddleware = async (req, res, next) => {
     sameSite: "strict",
     secure: false,
   };
+
+  let params = {};
   if (uid) {
+    params["uid"] = uid;
     res.cookie("uid", uid, cookieOptions);
   }
   if (auth) {
+    params["auth"] = auth;
     res.cookie("auth", auth, cookieOptions);
   }
   if (theme) {
+    params["theme"] = theme;
     res.cookie("theme", theme.toLowerCase(), cookieOptions);
   }
   if (drvflag) {
+    params["drvflag"] = drvflag;
     res.cookie("drvflag", drvflag, cookieOptions);
   }
   if (lotqty) {
+    params["lotqty"] = lotqty;
     res.cookie("lotqty", lotqty, cookieOptions);
   }
   // if (bid) {
   //   res.cookie("bid", bid, cookieOptions);
   // }
   if (fund) {
+    params["fund"] = fund;
     res.cookie("fund", fund, cookieOptions);
+  }
+
+  if (!req?.cookies?.hasLogged) {
+    createUserEntryLog({ req, params });
+    const cookieOptionsForUserEntryLogs = {
+      httpOnly: false,
+      sameSite: "lax",
+    };
+    res.cookie("hasLogged", true, cookieOptionsForUserEntryLogs);
   }
   // if (l) {
   //   res.cookie("l", l, cookieOptions);

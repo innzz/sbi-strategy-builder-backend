@@ -7,3 +7,18 @@ export function getCaseInsensitiveKey(obj, key) {
   );
   return foundKey ? obj[foundKey] : undefined;
 }
+/**
+Detect device type based on the User-Agent header
+@param {string} userAgent
+@returns {string} 'ios' | 'android' | 'other'
+ */
+export function detectDeviceFromReq(req) {
+  const ua = req.get("User-Agent")?.toLowerCase() || "";
+  if (/iphone|ipad|ipod/.test(ua)) {
+    return `ios - ${ua}`;
+  } else if (/android/.test(ua)) {
+    return `android - ${ua}`;
+  } else {
+    return `other - ${ua}`;
+  }
+}
