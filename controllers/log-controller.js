@@ -4,7 +4,11 @@ import {
   sendErrorResponse,
   sendSuccessResponse,
 } from "../utils/send-status.js";
-import { createUserEntryLog } from "../handlers/log-handler.js";
+import {
+  createUserEntryLog,
+  generateLogsForApiPayload,
+} from "../handlers/log-handler.js";
+import { formatReadableTimestamp } from "../helpers/dateHelpers.js";
 
 // export const createLog = (req, res) => {
 //   const { url, params } = req.body;
@@ -89,19 +93,69 @@ export const createLog = (req, res) => {
   // });
 };
 
+export const createApiPayloadLogs = (req, res) => {
+  try {
+    const logCreated = generateLogsForApiPayload(req);
+    if (logCreated?.success) {
+      return sendSuccessResponse(
+        res,
+        { success: true },
+        "Successfully Added Log!",
+        200
+      );
+    }
+    return sendErrorResponse(res, "Unable to add log", 500);
+  } catch (error) {
+    console.log({ error });
+    return sendErrorResponse(res, "Unable to add log", 500);
+  }
+  // gather everything you want to log
+  // const now = new Date().toISOString();
+  // const hostHdr = req.get("Host") || "";
+  // const hostname = req.hostname;
+  // const original = req.originalUrl;
+  // const clientIp = req.ip;
+  // const origin = req.get("Origin") || "";
+  // const referer = req.get("Referer") || "";
+  // // build the lines
+  // const lines = [
+  //   `[${now}] → Incoming request:`,
+  //   `   • Host header: ${hostHdr}`,
+  //   `   • req.hostname: ${hostname}`,
+  //   `   • req.originalUrl: ${original}`,
+  //   `   • Client IP: ${clientIp}`,
+  //   `   • Origin: ${origin}`,
+  //   `   • Referer: ${referer}`,
+  //   `   • URL: ${url}`,
+  //   `   • Params: ${JSON.stringify(params)}`,
+  //   "", // blank line between entries
+  // ];
+  // const logDir = path.join(process.cwd(), "logs");
+  // const logPath = path.join(logDir, "user-entry.log");
+  // // ensure folder exists
+  // if (!fs.existsSync(logDir)) {
+  //   fs.mkdirSync(logDir, { recursive: true });
+  // }
+  // // append to file
+  // fs.appendFile(logPath, lines.join("\n"), (err) => {
+  //   if (err) {
+  //     console.error("Logging failed:", err);
+  //     // return res.status(500).json({ success: false });
+  //     return sendErrorResponse(res, "Unable to add log", 500);
+  //   }
+  //   // console.log({ content: lines.join("\n") });
+  //   // res.json({ success: true });
+  //   return sendSuccessResponse(
+  //     res,
+  //     { success: true },
+  //     "Successfully Added Log!",
+  //     200
+  //   );
+  // });
+};
+
 export const createUiErrorLogs = (req, res) => {
   const { message, sourcePage, stack } = req.body;
-  function formatReadableTimestamp(date = new Date()) {
-    const options = { month: "long", day: "numeric", year: "numeric" };
-    const dateStr = date.toLocaleDateString("en-US", options);
-    let hours = date.getHours();
-    const minutes = date.getMinutes();
-    const seconds = date.getSeconds();
-    const isPM = hours >= 12;
-    hours = hours % 12 || 12; // Convert 0 to 12 for 12-hour format
-    const ampm = isPM ? "PM" : "AM";
-    return `${dateStr} | ${hours} ${ampm} ${minutes} minutes ${seconds} seconds`;
-  }
 
   const formattedTimeString = formatReadableTimestamp();
   const formatted = `

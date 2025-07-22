@@ -22,3 +22,15 @@ export const sortContractsByDates = ({ currentDate, contracts }) => {
     return diffA - diffB;
   });
 };
+
+export function formatReadableTimestamp(date = new Date()) {
+  const options = { month: "long", day: "numeric", year: "numeric" };
+  const dateStr = date.toLocaleDateString("en-US", options);
+  let hours = date.getHours();
+  const minutes = date.getMinutes();
+  const seconds = date.getSeconds();
+  const isPM = hours >= 12;
+  hours = hours % 12 || 12; // Convert 0 to 12 for 12-hour format
+  const ampm = isPM ? "PM" : "AM";
+  return `${dateStr} | ${hours} ${ampm} ${minutes} minutes ${seconds} seconds`;
+}
