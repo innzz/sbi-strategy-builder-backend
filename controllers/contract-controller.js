@@ -37,3 +37,16 @@ export const getLegsOfUnderlying = (req, res) => {
     return sendErrorResponse(res, err, 404);
   }
 };
+
+export const getInitialContracts = (req, res) => {
+  try {
+    return sendSuccessResponse(
+      res,
+      GlobalVar.limitedInitialContracts,
+      "Successfully Fetched Contracts!",
+      200
+    );
+  } catch (err) {
+    console.log("ERROR", err);
+  }
+};

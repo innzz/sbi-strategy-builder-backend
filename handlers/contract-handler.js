@@ -86,6 +86,13 @@ export const readLatestFilesAndStoreFilesInDictionaryFormat = async (
 
   // console.log(Object.keys(mergedContracts).length);
   GlobalVar.fileDictionary = finalContracts;
+  GlobalVar.limitedInitialContracts = {
+    "BANKNIFTY~Nifty Bank": finalContracts[`BANKNIFTY~Nifty Bank`],
+    "NIFTY~Nifty 50": finalContracts[`NIFTY~Nifty 50`],
+    "FINNIFTY~Nifty Fin Service": finalContracts[`FINNIFTY~Nifty Fin Service`],
+    "MIDCPNIFTY~NIFTY MID SELECT":
+      finalContracts[`MIDCPNIFTY~NIFTY MID SELECT`],
+  };
   // GlobalVar.fileDictionary = mergedContracts;
   // GlobalVar.fileDictionary = restructuredUnderlying;
 };
