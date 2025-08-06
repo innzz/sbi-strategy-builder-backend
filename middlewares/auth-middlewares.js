@@ -61,6 +61,11 @@ export const verifyUserMiddleware = async (req, res, next) => {
     normalizedQuery.fund ||
     normalizedCookies.fund ||
     null;
+  const aliasId =
+    normalizedHeaders["alias-id"] ||
+    normalizedQuery["alias-id"] ||
+    normalizedCookies["alias-id"] ||
+    null;
   //these will be null in 1st journey and only will be passed in 2nd journey
   // const bid =
   //   normalizedHeaders["n-bid"] ||
@@ -127,6 +132,10 @@ export const verifyUserMiddleware = async (req, res, next) => {
   if (fund) {
     params["fund"] = fund;
     res.cookie("fund", fund, cookieOptions);
+  }
+  if (aliasId) {
+    params["alias-id"] = aliasId;
+    res.cookie("alias-id", aliasId, cookieOptions);
   }
 
   if (!req?.cookies?.hasLogged) {
