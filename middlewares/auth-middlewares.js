@@ -4,9 +4,18 @@ import path from "path";
 import { allowedHosts, allowedOrigins } from "../constants/auth-constants.js";
 import { createUserEntryLog } from "../handlers/log-handler.js";
 const __filename = fileURLToPath(import.meta.url);
+// const __dirname = path.dirname(
+//   __filename.replace("\\middlewares\\auth-middlewares.js", "\\server.js")
+// );
+
+// New code added by paras on 25-08-2025
 const __dirname = path.dirname(
-  __filename.replace("\\middlewares\\auth-middlewares.js", "\\server.js")
+  __filename.replace(
+    path.sep + "middlewares" + path.sep + "auth-middlewares.js",
+    path.sep + "server.js"
+  )
 );
+// Code ended added by paras on 25-08-2025
 
 //Middleware to handle auth and theming
 export const verifyUserMiddleware = async (req, res, next) => {

@@ -2,12 +2,21 @@ import crypto from "crypto";
 import dotenv from "dotenv";
 import path from "path";
 import { fileURLToPath } from "url";
+// const __filename = fileURLToPath(import.meta.url);
+// const __dirname = path.dirname(__filename.replace("\\handlers", ""));
+
+// New coded added by paras 25 aug 2025
 const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename.replace("\\handlers", ""));
+const __dirname = path.dirname(__filename);
+// Example: remove "handlers" from path
+const directoryPath = __dirname.replace(path.sep + "handlers", "");
+console.log("Without handlers:", directoryPath);
+
+//  new code ended here
 
 const envMode = process.env.NODE_ENV || "development";
 // Load env file based on NODE_ENV
-const envPath = path.resolve(__dirname, `.env.${envMode}`);
+const envPath = path.resolve(directoryPath, `.env.${envMode}`);
 dotenv.config({ path: envPath });
 // Make sure these are exactly the required lengths!
 const AES_KEY = Buffer.from(process.env.AES_KEY, "utf-8"); // 32 bytes

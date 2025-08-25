@@ -33,7 +33,7 @@ export const readLatestFilesAndStoreFilesInDictionaryFormat = async (
 
   let indexfileReadingSource = {
     fileType: "INDICES",
-    fileName: "indexTokens.csv",
+    fileName: "IndexTokens.csv",
     // folderPath: path.join(directoryName, "All_files"),
     folderPath: directoryPath,
   };

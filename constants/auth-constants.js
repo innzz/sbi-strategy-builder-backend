@@ -2,14 +2,26 @@ import path from "path";
 import dotenv from "dotenv";
 import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
+// const __dirname = path.dirname(
+//   __filename.replace("\\constants\\auth-constants.js", "\\server.js")
+// );
+
+// New code added by paras on 25-08-2025
 const __dirname = path.dirname(
-  __filename.replace("\\constants\\auth-constants.js", "\\server.js")
+  __filename.replace(
+    path.sep + "constants" + path.sep + "auth-constants.js",
+    path.sep + "server.js"
+  )
 );
+// Code ended added by paras on 25-08-2025
 
 const envMode = process.env.NODE_ENV || "development";
 // Load env file based on NODE_ENV
 const envPath = path.resolve(__dirname, `.env.${envMode}`);
 dotenv.config({ path: envPath });
+console.log("dirname", __dirname);
+
+console.log("allowed host", process.env.ALLOWED_HOSTS);
 
 // 1: Parse your single env var into arrays
 export const allowedDomains = (process.env.ALLOWED_HOSTS || "")
