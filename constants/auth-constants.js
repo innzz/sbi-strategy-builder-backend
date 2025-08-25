@@ -19,9 +19,9 @@ const envMode = process.env.NODE_ENV || "development";
 // Load env file based on NODE_ENV
 const envPath = path.resolve(__dirname, `.env.${envMode}`);
 dotenv.config({ path: envPath });
-console.log("dirname", __dirname);
+// console.log("dirname", __dirname);
 
-console.log("allowed host", process.env.ALLOWED_HOSTS);
+// console.log("allowed host", process.env.ALLOWED_HOSTS);
 
 // 1: Parse your single env var into arrays
 export const allowedDomains = (process.env.ALLOWED_HOSTS || "")
