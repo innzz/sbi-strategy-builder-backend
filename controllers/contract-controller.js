@@ -1,5 +1,6 @@
 import { getLegsOfUnderlyingHandler } from "../handlers/contract-handler.js";
 import { GlobalVar } from "../store/GlobalVar.js";
+import { HealthVar } from "../store/HealthVar.js";
 import {
   sendErrorResponse,
   sendSuccessResponse,
@@ -48,5 +49,48 @@ export const getInitialContracts = (req, res) => {
     );
   } catch (err) {
     console.log("ERROR", err);
+  }
+};
+
+export const checkIsValidRouteForHealthMonitoring = (res) => {
+  let routeKey = `${res.req.baseUrl}${res.req.path}`.replace(/\/+$/, "");
+  let method = res.req.method;
+  let statusCode = res.statusCode;
+  if (!method || !statusCode || !routeKey) return;
+
+  let notAllowedAPIEndPoints = ["/strategy/stocks-logo"];
+  let isNotAllowedEndPoint = notAllowedAPIEndPoints.includes(routeKey);
+  if (isNotAllowedEndPoint) {
+    return;
+  }
+  ensureRouteStats(routeKey, method, statusCode);
+};
+
+export const ensureRouteStats = (routeKey, method, statusCode) => {
+  if (!HealthVar.APIDetails[routeKey]) {
+    HealthVar.APIDetails[routeKey] = {};
+  }
+  if (!HealthVar.APIDetails[routeKey][method]) {
+    HealthVar.APIDetails[routeKey][method] = {
+      success: {},
+      error: {},
+    };
+  }
+  // Pick the right bucket (success vs error)
+  const bucketKey = statusCode >= 200 && statusCode < 300 ? "success" : "error";
+
+  /* 4️⃣  Make sure the bucket object exists */
+  if (!HealthVar.APIDetails[routeKey][method][bucketKey]) {
+    HealthVar.APIDetails[routeKey][method][bucketKey] = {};
+  }
+
+  /* 5️⃣  Increment the counter for this exact status code */
+  const statusMap = HealthVar.APIDetails[routeKey][method][bucketKey];
+  if (statusMap[statusCode] === undefined) {
+    // First time we see this status code → start at 1
+    statusMap[statusCode] = 1;
+  } else {
+    // Subsequent hits → increment the existing count
+    statusMap[statusCode] += 1;
   }
 };

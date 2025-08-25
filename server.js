@@ -24,6 +24,8 @@ import {
   corsOptions,
 } from "./constants/auth-constants.js";
 import { customLimiter } from "./middlewares/rate-limiter-middleware.js";
+import { HealthVar } from "./store/HealthVar.js";
+import { readFolderContents } from "./handlers/config-details-handler.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -36,7 +38,7 @@ dotenv.config({ path: envPath });
 
 // dotenv.config();
 const app = express();
-const port = process.env.PORT || 9050;
+export const port = process.env.PORT || 9050;
 
 //Middleware: Host-header whitelist (applies to every request)
 app.use(verifyHost);
@@ -76,6 +78,11 @@ mutateHtmlFileWithNonce(BUILD_DIR, nonce);
 const BOD_Directorypath = process.env.BOD_DIRECTORY_PATH;
 readLatestFilesAndStoreFilesInDictionaryFormat(BOD_Directorypath);
 
+// ********** new code to read the logs files for health monitiong by paras on 22-08-2025 *********
+const LogFolderPath = path.join(`${__dirname}/logs/`);
+readFolderContents(LogFolderPath);
+// code ended here by *********** paras  on 22-08-2025 ************
+
 // API routes
 app.use("/strategy/backend/v1", requireReferer, cors(corsOptions), apiRoutes);
 
@@ -95,6 +102,25 @@ app.use(
   "/strategy/stocks-logo",
   express.static(path.join(__dirname, "Company_logos"))
 );
+app.use("/health", (req, res, next) => {
+  try {
+    return res.status(200).json({
+      success: true,
+      CONTRACT_FILES_META_DATA: HealthVar.HealthStats,
+      API_MONITORING: HealthVar.APIDetails,
+      SERVER_CONFIG: HealthVar.SERVER_CONFIG,
+      ROUTES_MAP: HealthVar.AllAPIEndPoints,
+      LOG_FILES_META_DATA: HealthVar.AllLogFilesDetails,
+    });
+  } catch (err) {
+    return res.status(500).json({
+      success: false,
+      // Only expose the error message – avoid leaking stack traces or internal data
+      error: { name: err.name, message: err.message },
+      message: err.message,
+    });
+  }
+});
 
 app.get(
   "/strategy/backend/v1/env-config.js",

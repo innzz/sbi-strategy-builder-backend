@@ -1,5 +1,5 @@
 import { encryptAES } from "../handlers/encryption-handler.js";
-
+import { checkIsValidRouteForHealthMonitoring } from "../controllers/contract-controller.js";
 export const sendSuccessResponse = (
   res,
   data = {},
@@ -12,6 +12,7 @@ export const sendSuccessResponse = (
     data,
   });
   // console.log({ statusCode });
+  checkIsValidRouteForHealthMonitoring(res);
   return res.status(statusCode).json(encryptedData);
 };
 
@@ -24,5 +25,6 @@ export const sendErrorResponse = (
     success: false,
     message: error,
   });
+  checkIsValidRouteForHealthMonitoring(res);
   return res.status(statusCode).json(encryptedData);
 };

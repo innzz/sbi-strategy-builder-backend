@@ -10,7 +10,7 @@ import {
   restructureTheUnderlyingObject,
 } from "../helpers/contractHelpers.js";
 import { getUnderlyingLogoPath } from "../helpers/logoHelper.js";
-
+import { HealthVar } from "../store/HealthVar.js";
 export const readLatestFilesAndStoreFilesInDictionaryFormat = async (
   directoryPath
 ) => {
@@ -47,6 +47,7 @@ export const readLatestFilesAndStoreFilesInDictionaryFormat = async (
 
   const { INDICES } = await returnFilesDataOfIndices({
     indexfileReadingSource,
+    directoryPath,
   });
 
   latestFilesDataOfExchanges = { ...latestFilesDataOfExchanges, NSE, INDICES };
@@ -202,7 +203,11 @@ const mergeContracts = ({ foContracts, cmContracts, indicesContracts }) => {
   return EntireRowsData_Dictionary_Format_Extracted_Strike_Prices;
 };
 
-const returnFilesDataOfExhange = async ({ filesReadingSource, exchange }) => {
+const returnFilesDataOfExhange = async ({
+  filesReadingSource,
+  exchange,
+  directoryPath,
+}) => {
   let allFilesDataOfExhange = {};
   await Promise.all(
     filesReadingSource.map(async (file) => {
@@ -222,6 +227,27 @@ const returnFilesDataOfExhange = async ({ filesReadingSource, exchange }) => {
               return;
             }
             const rows = data.split("\n");
+            // new code started by paras
+            let filePath = `${folderPath}/${fileName}`;
+            HealthVar.HealthStats[file?.stockExchange_Subvalue] = {
+              fileType: fileType,
+              fileName: fileName,
+              count: rows.length,
+              lastModified:
+                getLastModifiedTimeOfFile(filePath)?.toLocaleString(),
+              fileExtension: path.extname(filePath).slice(1),
+              contractPath: filePath,
+            };
+
+            // console.log({
+            //   fileType: fileType,
+            //   fileName: fileName,
+            //   count: rows.length,
+            //   lastModified: getLastModifiedTimeOfFile(filePath),
+            // });
+
+            // new code ended by paras
+
             const fileDataOfFileType = { [fileType]: rows };
             // const rows = data.split("\n");
             resolve(fileDataOfFileType);
@@ -245,7 +271,10 @@ const returnFilesDataOfExhange = async ({ filesReadingSource, exchange }) => {
   return allFilesDataOfExhange;
 };
 
-const returnFilesDataOfIndices = async ({ indexfileReadingSource }) => {
+const returnFilesDataOfIndices = async ({
+  indexfileReadingSource,
+  directoryPath,
+}) => {
   let allFilesDataOfIndices = {};
 
   const returnFileDataOfFileType = ({ folderPath, fileName, fileType }) =>
@@ -257,6 +286,27 @@ const returnFilesDataOfIndices = async ({ indexfileReadingSource }) => {
           return;
         }
         const rows = data.split("\n");
+        // code started from paras on 190825 for api health monitoring
+        let filePath = `${folderPath}/${fileName}`;
+        HealthVar.HealthStats[fileType] = {
+          fileType: fileType,
+          fileName: fileName,
+          count: rows.length,
+          lastModified: getLastModifiedTimeOfFile(filePath)?.toLocaleString(),
+          fileExtension: path.extname(filePath).slice(1),
+          contractPath: filePath,
+        };
+        // HealthVar.SERVER_CONFIG[`CONTRACT_PATH_${fileType}`] = filePath;
+        // HealthVar.SERVER_CONFIG[`ERROR_LOG_FOLDER`] = path.join(
+        //   directoryName,
+        //   "logs"
+        // );
+        // HealthVar.SERVER_CONFIG[`ERROR_LOG_FOLDER`] = path.join(
+        //   directoryName,
+        //   "logs"
+        // );
+        // HealthVar.SERVER_CONFIG["SERVER_PORT"] = `${port}`;
+        // code ended from paras on 190825 for api health monitoring
         const fileDataOfFileType = { [fileType]: rows };
         // const rows = data.split("\n");
         resolve(fileDataOfFileType);
@@ -591,6 +641,16 @@ export const getLegsOfUnderlyingHandler = ({ underlyingName }) => {
   );
 
   return restructuredUnderlying;
+};
+export const getLastModifiedTimeOfFile = (filePath) => {
+  try {
+    const stats = fs.statSync(filePath);
+    // console.log({ stats });
+    return stats.mtime; // Returns a Date object representing the last data modification
+  } catch (error) {
+    console.error(`Error getting file stats for ${filePath}:`, error);
+    return null;
+  }
 };
 
 const extractNamesFromContracts = ({ symbol, contracts }) => {
