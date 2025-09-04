@@ -236,7 +236,7 @@ const returnFilesDataOfExhange = async ({
               lastModified:
                 getLastModifiedTimeOfFile(filePath)?.toLocaleString(),
               fileExtension: path.extname(filePath).slice(1),
-              contractPath: filePath,
+              filePath,
             };
 
             // console.log({
@@ -294,7 +294,7 @@ const returnFilesDataOfIndices = async ({
           count: rows.length,
           lastModified: getLastModifiedTimeOfFile(filePath)?.toLocaleString(),
           fileExtension: path.extname(filePath).slice(1),
-          contractPath: filePath,
+          filePath,
         };
         // HealthVar.SERVER_CONFIG[`CONTRACT_PATH_${fileType}`] = filePath;
         // HealthVar.SERVER_CONFIG[`ERROR_LOG_FOLDER`] = path.join(
