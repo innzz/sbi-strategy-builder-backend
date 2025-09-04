@@ -24,7 +24,6 @@ import {
   corsOptions,
 } from "./constants/auth-constants.js";
 import { customLimiter } from "./middlewares/rate-limiter-middleware.js";
-import { HealthVar } from "./store/HealthVar.js";
 import { readFolderContents } from "./handlers/config-details-handler.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -102,25 +101,6 @@ app.use(
   "/strategy/stocks-logo",
   express.static(path.join(__dirname, "Company_logos"))
 );
-app.use("/health", (req, res, next) => {
-  try {
-    return res.status(200).json({
-      success: true,
-      CONTRACT_FILES_META_DATA: HealthVar.HealthStats,
-      API_MONITORING: HealthVar.APIDetails,
-      SERVER_CONFIG: HealthVar.SERVER_CONFIG,
-      ROUTES_MAP: HealthVar.AllAPIEndPoints,
-      LOG_FILES_META_DATA: HealthVar.AllLogFilesDetails,
-    });
-  } catch (err) {
-    return res.status(500).json({
-      success: false,
-      // Only expose the error message – avoid leaking stack traces or internal data
-      error: { name: err.name, message: err.message },
-      message: err.message,
-    });
-  }
-});
 
 app.get(
   "/strategy/backend/v1/env-config.js",
