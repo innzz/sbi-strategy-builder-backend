@@ -13,6 +13,8 @@ export const sendSuccessResponse = (
   });
   // console.log({ statusCode });
   checkIsValidRouteForHealthMonitoring(res);
+  // console.log("encryptedData", encryptedData);
+
   return res.status(statusCode).json(encryptedData);
 };
 

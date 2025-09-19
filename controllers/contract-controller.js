@@ -63,10 +63,13 @@ export const checkIsValidRouteForHealthMonitoring = (res) => {
   if (isNotAllowedEndPoint) {
     return;
   }
-  ensureRouteStats(routeKey, method, statusCode);
+  ensureRouteStats(routeKey, method, statusCode, res);
 };
 
-export const ensureRouteStats = (routeKey, method, statusCode) => {
+export const ensureRouteStats = (routeKey, method, statusCode, res) => {
+  // console.log("res", res);
+  // console.log("encryptedData", encryptedData);
+
   if (!HealthVar.APIDetails[routeKey]) {
     HealthVar.APIDetails[routeKey] = {};
   }
@@ -86,11 +89,25 @@ export const ensureRouteStats = (routeKey, method, statusCode) => {
 
   /* 5️⃣  Increment the counter for this exact status code */
   const statusMap = HealthVar.APIDetails[routeKey][method][bucketKey];
+
   if (statusMap[statusCode] === undefined) {
     // First time we see this status code → start at 1
-    statusMap[statusCode] = 1;
+    statusMap[statusCode] = {
+      totalCount: 1,
+      details: [
+        {
+          timeStamp: new Date().toLocaleString(),
+          message: "sat",
+        },
+      ],
+    };
   } else {
     // Subsequent hits → increment the existing count
-    statusMap[statusCode] += 1;
+    // statusMap[statusCode] += 1;
+    statusMap[statusCode].totalCount += 1;
+    statusMap[statusCode].details.push({
+      timeStamp: new Date().toLocaleString(),
+      message: "sun",
+    });
   }
 };

@@ -200,7 +200,7 @@ ${stack?.trim() || "N/A"}
   }
 };
 
-export const getHealth = (req, res) => {  
+export const getHealth = (req, res) => {
   try {
     return res.status(200).json({
       success: true,
