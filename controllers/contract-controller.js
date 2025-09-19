@@ -2,6 +2,10 @@ import { getLegsOfUnderlyingHandler } from "../handlers/contract-handler.js";
 import { GlobalVar } from "../store/GlobalVar.js";
 import { HealthVar } from "../store/HealthVar.js";
 import {
+  categoryConstants,
+  routesCategory,
+} from "../helpers/routes-category.js";
+import {
   sendErrorResponse,
   sendSuccessResponse,
 } from "../utils/send-status.js";
@@ -68,13 +72,19 @@ export const checkIsValidRouteForHealthMonitoring = (res) => {
 
 export const ensureRouteStats = (routeKey, method, statusCode, res) => {
   // console.log("res", res);
-  // console.log("encryptedData", encryptedData);
+ 
+  // This below condition will check the API routes exist 
+  let matchedCategory = routesCategory[routeKey] ?? categoryConstants.OTHER;
 
-  if (!HealthVar.APIDetails[routeKey]) {
-    HealthVar.APIDetails[routeKey] = {};
+  if (!HealthVar.APIDetails[matchedCategory]) {
+    HealthVar.APIDetails[matchedCategory] = {};
   }
-  if (!HealthVar.APIDetails[routeKey][method]) {
-    HealthVar.APIDetails[routeKey][method] = {
+
+  if (!HealthVar.APIDetails[matchedCategory][routeKey]) {
+    HealthVar.APIDetails[matchedCategory][routeKey] = {};
+  }
+  if (!HealthVar.APIDetails[matchedCategory][routeKey][method]) {
+    HealthVar.APIDetails[matchedCategory][routeKey][method] = {
       success: {},
       error: {},
     };
@@ -83,12 +93,13 @@ export const ensureRouteStats = (routeKey, method, statusCode, res) => {
   const bucketKey = statusCode >= 200 && statusCode < 300 ? "success" : "error";
 
   /* 4️⃣  Make sure the bucket object exists */
-  if (!HealthVar.APIDetails[routeKey][method][bucketKey]) {
-    HealthVar.APIDetails[routeKey][method][bucketKey] = {};
+  if (!HealthVar.APIDetails[matchedCategory][routeKey][method][bucketKey]) {
+    HealthVar.APIDetails[matchedCategory][routeKey][method][bucketKey] = {};
   }
 
   /* 5️⃣  Increment the counter for this exact status code */
-  const statusMap = HealthVar.APIDetails[routeKey][method][bucketKey];
+  const statusMap =
+    HealthVar.APIDetails[matchedCategory][routeKey][method][bucketKey];
 
   if (statusMap[statusCode] === undefined) {
     // First time we see this status code → start at 1
