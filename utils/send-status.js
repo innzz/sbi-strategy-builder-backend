@@ -27,6 +27,6 @@ export const sendErrorResponse = (
     success: false,
     message: error,
   });
-  checkIsValidRouteForHealthMonitoring(res);
+  checkIsValidRouteForHealthMonitoring(res, statusCode);
   return res.status(statusCode).json(encryptedData);
 };

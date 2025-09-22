@@ -20,6 +20,7 @@ export const getContracts = (req, res) => {
     );
   } catch (err) {
     console.log("ERROR", err);
+    return sendErrorResponse(res, err, 404);
   }
 };
 
@@ -52,14 +53,16 @@ export const getInitialContracts = (req, res) => {
       200
     );
   } catch (err) {
-    console.log("ERROR", err);
+    //  console.log("ERROR", err);
+    return sendErrorResponse(res, err, 400);
   }
 };
 
-export const checkIsValidRouteForHealthMonitoring = (res) => {
+export const checkIsValidRouteForHealthMonitoring = (res, statusCodeArg) => {
   let routeKey = `${res.req.baseUrl}${res.req.path}`.replace(/\/+$/, "");
   let method = res.req.method;
-  let statusCode = res.statusCode;
+  let statusCode = statusCodeArg || res.statusCode;
+
   if (!method || !statusCode || !routeKey) return;
 
   let notAllowedAPIEndPoints = ["/strategy/stocks-logo"];
@@ -72,8 +75,8 @@ export const checkIsValidRouteForHealthMonitoring = (res) => {
 
 export const ensureRouteStats = (routeKey, method, statusCode, res) => {
   // console.log("res", res);
- 
-  // This below condition will check the API routes exist 
+
+  // This below condition will check the API routes exist
   let matchedCategory = routesCategory[routeKey] ?? categoryConstants.OTHER;
 
   if (!HealthVar.APIDetails[matchedCategory]) {
@@ -87,6 +90,20 @@ export const ensureRouteStats = (routeKey, method, statusCode, res) => {
     HealthVar.APIDetails[matchedCategory][routeKey][method] = {
       success: {},
       error: {},
+    };
+  }
+  if (!HealthVar.APIDetails[matchedCategory][routeKey][method].metrics) {
+    HealthVar.APIDetails[matchedCategory][routeKey][method].metrics = {
+      lastSuccessAt: "",
+      lastFailureAt: "",
+      totalHits: 0,
+      successCount: 0,
+      failCount: 0,
+      successLatency: 0.12,
+      failureLatency: 0.8,
+      overAlllatency: 0,
+      overallStatus: "warning || high-risk || good",
+      activityStatus: "active || Inactive",
     };
   }
   // Pick the right bucket (success vs error)
@@ -121,4 +138,38 @@ export const ensureRouteStats = (routeKey, method, statusCode, res) => {
       message: "sun",
     });
   }
+  updateMetricsDetails(matchedCategory, routeKey, method, statusCode, res);
 };
+
+function updateMetricsDetails(
+  matchedCategory,
+  routeKey,
+  method,
+  statusCode,
+  res
+) {
+  if (statusCode >= 200 && statusCode < 300) {
+    // This line will update the successCount in metrics
+    HealthVar.APIDetails[matchedCategory][routeKey][
+      method
+    ].metrics.successCount += 1;
+
+    // This line will update the lastSuccessTime in metrics
+    HealthVar.APIDetails[matchedCategory][routeKey][
+      method
+    ].metrics.lastSuccessAt = new Date().toLocaleString();
+  }
+  if (statusCode >= 300) {
+    // This line will update the failCount in metrics
+    HealthVar.APIDetails[matchedCategory][routeKey][
+      method
+    ].metrics.failCount += 1;
+    // This line will update the lastFailureAt in metrics
+    HealthVar.APIDetails[matchedCategory][routeKey][
+      method
+    ].metrics.lastFailureAt = new Date().toLocaleString();
+  }
+  HealthVar.APIDetails[matchedCategory][routeKey][
+    method
+  ].metrics.totalHits += 1;
+}
