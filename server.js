@@ -25,6 +25,7 @@ import {
 } from "./constants/auth-constants.js";
 import { customLimiter } from "./middlewares/rate-limiter-middleware.js";
 import { readFolderContents } from "./handlers/config-details-handler.js";
+import { getLatencyOfApi } from "./middlewares/latency-middleware.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -45,6 +46,7 @@ app.use(cors());
 app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(getLatencyOfApi);
 
 // app.use((req, res, next) => {
 //   console.log("→ Incoming request:");

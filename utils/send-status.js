@@ -11,11 +11,15 @@ export const sendSuccessResponse = (
     message,
     data,
   });
-  // console.log({ statusCode });
-  checkIsValidRouteForHealthMonitoring(res);
+  // console.log({ statusCode: req });
+  // checkIsValidRouteForHealthMonitoring(res);
   // console.log("encryptedData", encryptedData);
 
-  return res.status(statusCode).json(encryptedData);
+  return res.status(statusCode).json({
+    success: true,
+    message,
+    data,
+  });
 };
 
 export const sendErrorResponse = (
@@ -27,6 +31,7 @@ export const sendErrorResponse = (
     success: false,
     message: error,
   });
+  console.log({ error });
   checkIsValidRouteForHealthMonitoring(res, statusCode);
   return res.status(statusCode).json(encryptedData);
 };
