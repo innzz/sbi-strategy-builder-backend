@@ -34,3 +34,17 @@ export function formatReadableTimestamp(date = new Date()) {
   const ampm = isPM ? "PM" : "AM";
   return `${dateStr} | ${hours} ${ampm} ${minutes} minutes ${seconds} seconds`;
 }
+
+export const getFormattedTime = (date = new Date()) => {
+  const fullTimeString = date;
+  return fullTimeString.toLocaleString("en-GB", {
+    day: "numeric",
+    month: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "numeric",
+    second: "numeric",
+    hour12: true,
+  });
+  //17/9/2025, 11:45:60 pm
+};

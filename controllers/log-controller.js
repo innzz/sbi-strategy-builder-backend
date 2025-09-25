@@ -203,7 +203,7 @@ ${stack?.trim() || "N/A"}
 
 export const getHealth = (req, res) => {
   try {
-    HealthVar.APIDetails = {};
+    // HealthVar.APIDetails = {};
     // console.log({ req });
     return sendSuccessResponse(
       res,

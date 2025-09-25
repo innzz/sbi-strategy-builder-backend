@@ -21,13 +21,6 @@ export function getLatencyOfApi(req, res, next) {
       statusCode,
       latencySeconds,
     });
-    console.log({
-      endpoint,
-      method,
-      status,
-      statusCode,
-      latencyTracker: latencyTracker.trackers,
-    });
     req.apiLatency = latencySeconds;
     // return res.status(200).json({
     //   req: req,
