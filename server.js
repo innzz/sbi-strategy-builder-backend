@@ -25,6 +25,7 @@ import {
 } from "./constants/auth-constants.js";
 import { customLimiter } from "./middlewares/rate-limiter-middleware.js";
 import { readFolderContents } from "./handlers/config-details-handler.js";
+import { strategyAppLogger } from "./middlewares/strategy-app-middlewares.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -140,15 +141,17 @@ app.use("/strategy", (req, res, next) => {
   return next();
 });
 // Middleware to protect frontend app routes (not static assets)
-app.use("/strategy", (req, res, next) => {
-  const isStaticAsset = req.path.match(
-    /\.(js|css|png|jpg|jpeg|svg|ico|json|map)$/
-  );
-  if (!isStaticAsset) {
-    return verifyUserMiddleware(req, res, next);
-  }
-  return next();
-});
+// app.use("/strategy", (req, res, next) => {
+//   const isStaticAsset = req.path.match(
+//     /\.(js|css|png|jpg|jpeg|svg|ico|json|map)$/
+//   );
+//   if (!isStaticAsset) {
+//     return verifyUserMiddleware(req, res, next);
+//   }
+//   return next();
+// });
+
+app.use("/strategy", verifyUserMiddleware,strategyAppLogger);
 
 // const serveInjectedHtml = (req, res) => {
 //   const html = injectUserIntoHtml(req, path.join(BUILD_DIR, "index.html"));
