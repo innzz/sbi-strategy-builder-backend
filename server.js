@@ -117,6 +117,7 @@ app.get(
       VITE_APP_REGION: process.env.VITE_APP_REGION || "",
       ALLOWED_HOSTS: process.env.ALLOWED_HOSTS || "",
       VITE_DEBUG_LOGS: process.env.VITE_DEBUG_LOGS || "",
+      UPDATE_CONTRACTS_CACHE: process.env.UPDATE_CONTRACTS_CACHE || "",
       PORT: process.env.PORT || "",
       NONCE: process.env.NONCE || "",
       AES_KEY: process.env.AES_KEY || "",
