@@ -104,7 +104,7 @@ export const generateLogsForApiPayload = (req) => {
   }
 };
 
-export const generateLogsMoengageInitialization = (req) => {
+export const generateLogsMoengageInitialization = (req, res) => {
   const { aliasId, uid } = req.body;
 
   const formattedTimeString = formatReadableTimestamp();
@@ -123,14 +123,19 @@ export const generateLogsMoengageInitialization = (req) => {
       existing = fs.readFileSync(logFile, "utf-8");
     }
     fs.writeFileSync(logFile, formatted + existing, "utf-8");
-    return { success: true };
+    return sendSuccessResponse(
+      res,
+      { success: true },
+      "Successfully Added Log!",
+      200
+    );
   } catch (error) {
     console.log({ error });
-    return { success: false };
+    return sendErrorResponse(res, "Unable to add error log", 500);
   }
 };
 
-export const generateUserLandingLogs = (req) => {
+export const generateUserLandingLogs = (req, res) => {
   const { uid } = req.body;
 
   const formattedTimeString = formatReadableTimestamp();
@@ -149,9 +154,14 @@ export const generateUserLandingLogs = (req) => {
       existing = fs.readFileSync(logFile, "utf-8");
     }
     fs.writeFileSync(logFile, formatted + existing, "utf-8");
-    return { success: true };
+    return sendSuccessResponse(
+      res,
+      { success: true },
+      "Successfully Added Log!",
+      200
+    );
   } catch (error) {
     console.log({ error });
-    return { success: false };
+    return sendErrorResponse(res, "Unable to add error log", 500);
   }
 };
