@@ -103,3 +103,65 @@ export const generateLogsForApiPayload = (req) => {
     // return sendErrorResponse(res, "Unable to add error log", 500);
   }
 };
+
+export const generateLogsMoengageInitialization = (req, res) => {
+  const { aliasId, uid, appId , cluster} = req.body;
+
+  const formattedTimeString = formatReadableTimestamp();
+  const formatted = [
+    `UID:${uid} || ALIAS-ID: ${aliasId} || APP-ID: ${appId} || CLUSTER: ${cluster} || DATE: ${formattedTimeString}
+`,
+  ];
+
+  const logDir = path.join(process.cwd(), "logs");
+  const logFile = path.join(logDir, "moengage-initialisation.log");
+
+  try {
+    if (!fs.existsSync(logDir)) fs.mkdirSync(logDir, { recursive: true });
+    let existing = "";
+    if (fs.existsSync(logFile)) {
+      existing = fs.readFileSync(logFile, "utf-8");
+    }
+    fs.writeFileSync(logFile, formatted + existing, "utf-8");
+    return sendSuccessResponse(
+      res,
+      { success: true },
+      "Successfully Added Log!",
+      200
+    );
+  } catch (error) {
+    console.log({ error });
+    return sendErrorResponse(res, "Unable to add error log", 500);
+  }
+};
+
+export const generateUserLandingLogs = (req, res) => {
+  const { uid } = req.body;
+
+  const formattedTimeString = formatReadableTimestamp();
+  const formatted = [
+    `UID:${uid} || DATE: ${formattedTimeString}
+`,
+  ];
+
+  const logDir = path.join(process.cwd(), "logs");
+  const logFile = path.join(logDir, "user-landing.log");
+
+  try {
+    if (!fs.existsSync(logDir)) fs.mkdirSync(logDir, { recursive: true });
+    let existing = "";
+    if (fs.existsSync(logFile)) {
+      existing = fs.readFileSync(logFile, "utf-8");
+    }
+    fs.writeFileSync(logFile, formatted + existing, "utf-8");
+    return sendSuccessResponse(
+      res,
+      { success: true },
+      "Successfully Added Log!",
+      200
+    );
+  } catch (error) {
+    console.log({ error });
+    return sendErrorResponse(res, "Unable to add error log", 500);
+  }
+};
