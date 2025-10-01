@@ -105,11 +105,11 @@ export const generateLogsForApiPayload = (req) => {
 };
 
 export const generateLogsMoengageInitialization = (req, res) => {
-  const { aliasId, uid } = req.body;
+  const { aliasId, uid, appId , cluster} = req.body;
 
   const formattedTimeString = formatReadableTimestamp();
   const formatted = [
-    `UID:${uid} || ALIAS-ID: ${aliasId} || DATE: ${formattedTimeString}
+    `UID:${uid} || ALIAS-ID: ${aliasId} || APP-ID: ${appId} || CLUSTER: ${cluster} || DATE: ${formattedTimeString}
 `,
   ];
 
