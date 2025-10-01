@@ -103,3 +103,55 @@ export const generateLogsForApiPayload = (req) => {
     // return sendErrorResponse(res, "Unable to add error log", 500);
   }
 };
+
+export const generateLogsMoengageInitialization = (req) => {
+  const { aliasId, uid } = req.body;
+
+  const formattedTimeString = formatReadableTimestamp();
+  const formatted = [
+    `UID:${uid} || ALIAS-ID: ${aliasId} || DATE: ${formattedTimeString}
+`,
+  ];
+
+  const logDir = path.join(process.cwd(), "logs");
+  const logFile = path.join(logDir, "moengage-initialisation.log");
+
+  try {
+    if (!fs.existsSync(logDir)) fs.mkdirSync(logDir, { recursive: true });
+    let existing = "";
+    if (fs.existsSync(logFile)) {
+      existing = fs.readFileSync(logFile, "utf-8");
+    }
+    fs.writeFileSync(logFile, formatted + existing, "utf-8");
+    return { success: true };
+  } catch (error) {
+    console.log({ error });
+    return { success: false };
+  }
+};
+
+export const generateUserLandingLogs = (req) => {
+  const { uid } = req.body;
+
+  const formattedTimeString = formatReadableTimestamp();
+  const formatted = [
+    `UID:${uid} || DATE: ${formattedTimeString}
+`,
+  ];
+
+  const logDir = path.join(process.cwd(), "logs");
+  const logFile = path.join(logDir, "user-landing.log");
+
+  try {
+    if (!fs.existsSync(logDir)) fs.mkdirSync(logDir, { recursive: true });
+    let existing = "";
+    if (fs.existsSync(logFile)) {
+      existing = fs.readFileSync(logFile, "utf-8");
+    }
+    fs.writeFileSync(logFile, formatted + existing, "utf-8");
+    return { success: true };
+  } catch (error) {
+    console.log({ error });
+    return { success: false };
+  }
+};
