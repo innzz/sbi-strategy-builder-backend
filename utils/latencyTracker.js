@@ -73,7 +73,7 @@ class LatencyTracker {
           sum: 0,
           count: 0,
         },
-        details: [],
+        // details: [],
       };
 
     return this.trackers[endpoint][method][status][statusCode];
@@ -145,17 +145,17 @@ class LatencyTracker {
 
           //   const avg = latencyDetails.sum / latencyDetails.count;
 
-          const snapshot = {
-            from: getFormattedTime(this.fromTime),
-            to: getFormattedTime(),
-            min: latencyDetails.min,
-            max: latencyDetails.max,
-            average: latencyDetails.average,
-            count: latencyDetails.count,
-          };
+          // const snapshot = {
+          //   from: getFormattedTime(this.fromTime),
+          //   to: getFormattedTime(),
+          //   min: latencyDetails.min,
+          //   max: latencyDetails.max,
+          //   average: latencyDetails.average,
+          //   count: latencyDetails.count,
+          // };
 
           //   latencyDetails.history.push(snapshot);
-          t.details.push(snapshot);
+          // t.details.push(snapshot);
 
           // reset current stats
           //we are using infinity because it later compares with the latencies check on record function - By Inzamam 24-09-25

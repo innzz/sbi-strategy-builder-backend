@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+
 import {
   sendErrorResponse,
   sendSuccessResponse,
@@ -11,6 +12,7 @@ import {
 import { formatReadableTimestamp } from "../helpers/dateHelpers.js";
 import { HealthVar } from "../store/HealthVar.js";
 import { latencyTracker } from "../utils/latencyTracker.js";
+import { error } from "console";
 // export const createLog = (req, res) => {
 //   const { url, params } = req.body;
 //   const logsDir = path.join(process.cwd(), "logs"); // <-- logs folder in project root
@@ -201,13 +203,15 @@ ${stack?.trim() || "N/A"}
   }
 };
 
-export const getHealth = (req, res) => {
+export const getHealth = async (req, res) => {
   try {
     // HealthVar.APIDetails = {};
     // console.log({ req });
+    // throw error("api failed");
     return sendSuccessResponse(
       res,
       {
+        ...HealthVar.SERVER_CONFIG,
         success: true,
         CONTRACT_FILES_META_DATA: HealthVar.HealthStats,
         // API_MONITORING: HealthVar.APIDetails,

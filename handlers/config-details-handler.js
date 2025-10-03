@@ -115,9 +115,11 @@ export const readFileCommonFunction = async (
   try {
     let serverConfig = HealthVar.SERVER_CONFIG;
     //   console.log("process", process.env);
-    serverConfig.PORT = port;
-    serverConfig.API_LIMIT_PER_SECONDS = 10;
-    serverConfig.ALLOWED_DOMAINS = removeLocalHostAndIpFromAllowedHost(
+    serverConfig.app_name = "node_app";
+    serverConfig.enviorment = process.env.NODE_ENV;
+    serverConfig.port = port;
+    serverConfig.apI_LIMIT_PER_SECONDS = 10;
+    serverConfig.allowed_domains = removeLocalHostAndIpFromAllowedHost(
       process.env.ALLOWED_HOSTS
     );
     serverConfig.NSEFO_EXP_TIME = "15:30";
@@ -127,7 +129,6 @@ export const readFileCommonFunction = async (
     serverConfig.BOD_START_TIME = "07:00:00";
     serverConfig.BOD_TIME = "08:00:00";
     serverConfig.BOD_TIME = "08:00:00";
-    serverConfig.ENVIORMENT = process.env.NODE_ENV;
     const data = await readFileData(filePath);
     HealthVar.AllLogFilesDetails;
     const lines = data.split(/\r?\n/);

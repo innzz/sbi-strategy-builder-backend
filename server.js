@@ -26,9 +26,10 @@ import {
 import { customLimiter } from "./middlewares/rate-limiter-middleware.js";
 import { readFolderContents } from "./handlers/config-details-handler.js";
 import { getLatencyOfApi } from "./middlewares/latency-middleware.js";
-
+import { HealthVar } from "./store/HealthVar.js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
 // console.log({ __filename });
 
 const envMode = process.env.NODE_ENV || "development";
