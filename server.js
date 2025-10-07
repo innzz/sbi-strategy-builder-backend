@@ -27,6 +27,12 @@ import { customLimiter } from "./middlewares/rate-limiter-middleware.js";
 import { readFolderContents } from "./handlers/config-details-handler.js";
 import { getLatencyOfApi } from "./middlewares/latency-middleware.js";
 import { DotNetdata } from "./utils/shashiBackend_FullHealthApi.js";
+import { getFormattedTime } from "./helpers/dateHelpers.js";
+import { writeServerIntializeLogFileAsync } from "./helpers/logHelpers.js";
+import { serverStrateMessage } from "./helpers/ServerIntializeMessages.js";
+// Below code has been added start from below line started on 07/10/25 by paras to generate Logs
+
+// Code ended here by from below line started on 07/10/25 by paras to generate Logs
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -78,7 +84,7 @@ const nonce = process.env.NONCE || "sbi12345";
 mutateHtmlFileWithNonce(BUILD_DIR, nonce);
 // Store contracts
 const BOD_Directorypath = process.env.BOD_DIRECTORY_PATH;
-readLatestFilesAndStoreFilesInDictionaryFormat(BOD_Directorypath);
+// readLatestFilesAndStoreFilesInDictionaryFormat(BOD_Directorypath);
 
 // ********** new code to read the logs files for health monitiong by paras on 22-08-2025 *********
 const LogFolderPath = path.join(`${__dirname}/logs/`);
@@ -189,6 +195,30 @@ app.get("/strategy/*", (req, res) => {
 //   res.send(html);
 // });
 // Start the server
-app.listen(port, () => {
+app.listen(port, async () => {
+  const currentTime = getFormattedTime(new Date());
+  await writeServerIntializeLogFileAsync(serverStrateMessage, currentTime);
+  readLatestFilesAndStoreFilesInDictionaryFormat(BOD_Directorypath);
   console.log(`Server running on http://localhost:${port}`);
+});
+
+process.on("SIGINT", async () => {
+  await writeServerIntializeLogFileAsync("🛑 Server stopped (SIGINT)");
+  process.exit(0);
+});
+
+process.on("SIGTERM", async () => {
+  await writeServerIntializeLogFileAsync("🛑 Server stopped (SIGTERM)");
+  process.exit(0);
+});
+
+process.on("exit", async (code) => {
+  await writeServerIntializeLogFileAsync(`🛑 Server exited with code ${code}`);
+});
+
+process.on("uncaughtException", async (err) => {
+  await writeServerIntializeLogFileAsync(
+    `💥 Uncaught Exception: ${err.message}`
+  );
+  process.exit(1);
 });

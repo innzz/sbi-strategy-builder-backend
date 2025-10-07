@@ -18,7 +18,7 @@ export function injectEnvIntoHTML(buildPath, envMode, backendOrigin) {
         </script>
         <script src="${backendOrigin}/backend/v1/env-config.js"></script>
       `;
-  html = html.replace("</title>", `${envScript}</title>`);
+  html = html.replace("</title>", `</title>${envScript}`);
   fs.writeFileSync(indexPath, html, "utf8");
   console.log(`Injected env directly into index.html for ${envMode}`);
 }
