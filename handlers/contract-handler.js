@@ -19,7 +19,10 @@ import {
   readingLatestFileMsg,
 } from "../helpers/ServerIntializeMessages.js";
 import { HealthVar } from "../store/HealthVar.js";
-import { ServerIntializeLogFilePath } from "../helpers/ServerIntializeMessages.js";
+import {
+  ServerIntializeLogFilePath,
+  fileReadSuccessfullyMessage,
+} from "../helpers/ServerIntializeMessages.js";
 export const readLatestFilesAndStoreFilesInDictionaryFormat = async (
   directoryPath
 ) => {
@@ -50,10 +53,7 @@ export const readLatestFilesAndStoreFilesInDictionaryFormat = async (
   let latestFilesDataOfExchanges = {};
   // This below logic is written by paras  on 07/10/25 to write log file in that it will mention that all file Reading has been started
 
-  writeServerIntializeLogFileAsync(
-    fileReadingStartedMsg,
-    getFormattedTime(new Date())
-  );
+  writeServerIntializeLogFileAsync(fileReadingStartedMsg, new Date());
 
   // Code ended by paras 07/10/25
 
@@ -226,12 +226,9 @@ const returnFilesDataOfExhange = async ({
   directoryPath,
 }) => {
   console.log("filesReadingSource", filesReadingSource);
-
   let allFilesDataOfExhange = {};
   await Promise.all(
     filesReadingSource.map(async (file) => {
-      writeServerIntializeLogFileAsync(breakLine, getFormattedTime(new Date()));
-
       const latest_Filename_And_Path = getLatestFile({
         exchangeType: file?.stockExchange_Subvalue,
         folderPath: file?.folderPath,
@@ -281,13 +278,17 @@ const returnFilesDataOfExhange = async ({
             resolve(fileDataOfFileType);
           });
         });
+      writeServerIntializeLogFileAsync(
+        `${fileReadSuccessfullyMessage} of ${latest_Filename_And_Path.fileType}  ${latest_Filename_And_Path.fileName} ${latest_Filename_And_Path.folderPath}`,
+        getFormattedTime(new Date())
+      );
+      writeServerIntializeLogFileAsync(breakLine, getFormattedTime(new Date()));
 
       const fileDataOfFileType = await returnFileDataOfFileType({
         fileName: latest_Filename_And_Path.fileName,
         fileType: latest_Filename_And_Path.fileType,
         folderPath: latest_Filename_And_Path.folderPath,
       });
-
       allFilesDataOfExhange = {
         [exchange]: {
           ...allFilesDataOfExhange[exchange],
@@ -305,7 +306,6 @@ const returnFilesDataOfIndices = async ({
   directoryPath,
 }) => {
   let allFilesDataOfIndices = {};
-  writeServerIntializeLogFileAsync(breakLine, getFormattedTime(new Date()));
   writeServerIntializeLogFileAsync(
     `${readingLatestFileMsg} of ${indexfileReadingSource.fileType} ${indexfileReadingSource.fileName} ${indexfileReadingSource.folderPath}`,
     getFormattedTime(new Date())
@@ -345,6 +345,12 @@ const returnFilesDataOfIndices = async ({
         resolve(fileDataOfFileType);
       });
     });
+
+  writeServerIntializeLogFileAsync(
+    `${fileReadSuccessfullyMessage} of ${indexfileReadingSource.fileType}  ${indexfileReadingSource.fileName} ${indexfileReadingSource.folderPath}`,
+    new Date()
+  );
+  writeServerIntializeLogFileAsync(breakLine, getFormattedTime(new Date()));
 
   const fileDataOfFileType = await returnFileDataOfFileType({
     fileName: indexfileReadingSource.fileName,

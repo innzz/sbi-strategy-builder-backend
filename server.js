@@ -29,7 +29,10 @@ import { getLatencyOfApi } from "./middlewares/latency-middleware.js";
 import { DotNetdata } from "./utils/shashiBackend_FullHealthApi.js";
 import { getFormattedTime } from "./helpers/dateHelpers.js";
 import { writeServerIntializeLogFileAsync } from "./helpers/logHelpers.js";
-import { serverStrateMessage } from "./helpers/ServerIntializeMessages.js";
+import {
+  serverStrateMessage,
+  sepratorLine,
+} from "./helpers/ServerIntializeMessages.js";
 // Below code has been added start from below line started on 07/10/25 by paras to generate Logs
 
 // Code ended here by from below line started on 07/10/25 by paras to generate Logs
@@ -197,28 +200,38 @@ app.get("/strategy/*", (req, res) => {
 // Start the server
 app.listen(port, async () => {
   const currentTime = getFormattedTime(new Date());
-  await writeServerIntializeLogFileAsync(serverStrateMessage, currentTime);
+  const formattedMessage = `${sepratorLine}
+                                                    ${serverStrateMessage} ${currentTime}
+                            ${sepratorLine}
+  `;
+  await writeServerIntializeLogFileAsync(formattedMessage, currentTime);
   readLatestFilesAndStoreFilesInDictionaryFormat(BOD_Directorypath);
   console.log(`Server running on http://localhost:${port}`);
 });
 
 process.on("SIGINT", async () => {
-  await writeServerIntializeLogFileAsync("🛑 Server stopped (SIGINT)");
+  await writeServerIntializeLogFileAsync(
+    "                                   🛑 Server stopped (SIGINT)"
+  );
   process.exit(0);
 });
 
 process.on("SIGTERM", async () => {
-  await writeServerIntializeLogFileAsync("🛑 Server stopped (SIGTERM)");
+  await writeServerIntializeLogFileAsync(
+    "                                   🛑 Server stopped (SIGTERM)"
+  );
   process.exit(0);
 });
 
 process.on("exit", async (code) => {
-  await writeServerIntializeLogFileAsync(`🛑 Server exited with code ${code}`);
+  await writeServerIntializeLogFileAsync(
+    `                                   🛑 Server exited with code ${code}`
+  );
 });
 
 process.on("uncaughtException", async (err) => {
   await writeServerIntializeLogFileAsync(
-    `💥 Uncaught Exception: ${err.message}`
+    `                                      💥 Uncaught Exception: ${err.message}`
   );
   process.exit(1);
 });
