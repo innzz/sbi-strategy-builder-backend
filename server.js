@@ -25,7 +25,8 @@ import {
 } from "./constants/auth-constants.js";
 import { customLimiter } from "./middlewares/rate-limiter-middleware.js";
 import { readFolderContents } from "./handlers/config-details-handler.js";
-import { strategyAppLogger } from "./middlewares/strategy-app-middlewares.js";
+import { getLatencyOfApi } from "./middlewares/latency-middleware.js";
+import { DotNetdata } from "./utils/shashiBackend_FullHealthApi.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -46,6 +47,7 @@ app.use(cors());
 app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(getLatencyOfApi);
 
 // app.use((req, res, next) => {
 //   console.log("→ Incoming request:");
@@ -118,7 +120,6 @@ app.get(
       VITE_APP_REGION: process.env.VITE_APP_REGION || "",
       ALLOWED_HOSTS: process.env.ALLOWED_HOSTS || "",
       VITE_DEBUG_LOGS: process.env.VITE_DEBUG_LOGS || "",
-      UPDATE_CONTRACTS_CACHE: process.env.UPDATE_CONTRACTS_CACHE || "",
       PORT: process.env.PORT || "",
       NONCE: process.env.NONCE || "",
       AES_KEY: process.env.AES_KEY || "",
@@ -141,17 +142,15 @@ app.use("/strategy", (req, res, next) => {
   return next();
 });
 // Middleware to protect frontend app routes (not static assets)
-// app.use("/strategy", (req, res, next) => {
-//   const isStaticAsset = req.path.match(
-//     /\.(js|css|png|jpg|jpeg|svg|ico|json|map)$/
-//   );
-//   if (!isStaticAsset) {
-//     return verifyUserMiddleware(req, res, next);
-//   }
-//   return next();
-// });
-
-app.use("/strategy", verifyUserMiddleware,strategyAppLogger);
+app.use("/strategy", (req, res, next) => {
+  const isStaticAsset = req.path.match(
+    /\.(js|css|png|jpg|jpeg|svg|ico|json|map)$/
+  );
+  if (!isStaticAsset) {
+    return verifyUserMiddleware(req, res, next);
+  }
+  return next();
+});
 
 // const serveInjectedHtml = (req, res) => {
 //   const html = injectUserIntoHtml(req, path.join(BUILD_DIR, "index.html"));

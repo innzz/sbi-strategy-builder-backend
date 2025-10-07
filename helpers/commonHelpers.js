@@ -22,3 +22,12 @@ export function detectDeviceFromReq(req) {
     return `other - ${ua}`;
   }
 }
+
+export function isPlainObject(obj) {
+  return (
+    obj !== null &&
+    typeof obj === "object" &&
+    !Array.isArray(obj) &&
+    Object.prototype.toString.call(obj) === "[object Object]"
+  );
+}

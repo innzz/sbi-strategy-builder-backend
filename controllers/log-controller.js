@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+
 import {
   sendErrorResponse,
   sendSuccessResponse,
@@ -9,7 +10,9 @@ import {
   generateLogsForApiPayload,
 } from "../handlers/log-handler.js";
 import { formatReadableTimestamp } from "../helpers/dateHelpers.js";
-
+import { HealthVar } from "../store/HealthVar.js";
+import { latencyTracker } from "../utils/latencyTracker.js";
+import { error } from "console";
 // export const createLog = (req, res) => {
 //   const { url, params } = req.body;
 //   const logsDir = path.join(process.cwd(), "logs"); // <-- logs folder in project root
@@ -197,5 +200,30 @@ ${stack?.trim() || "N/A"}
     console.log({ error });
     // return res.status(500).json({ success: false });
     return sendErrorResponse(res, "Unable to add error log", 500);
+  }
+};
+
+export const getHealth = async (req, res) => {
+  try {
+    // HealthVar.APIDetails = {};
+    // console.log({ req });
+    // throw error("api failed");
+    return sendSuccessResponse(
+      res,
+      {
+        ...HealthVar.SERVER_CONFIG,
+        success: true,
+        CONTRACT_FILES_META_DATA: HealthVar.HealthStats,
+        // API_MONITORING: HealthVar.APIDetails,
+        API_MONITORING: latencyTracker.trackers,
+        SERVER_CONFIG: HealthVar.SERVER_CONFIG,
+        ROUTES_MAP: HealthVar.AllAPIEndPoints,
+        LOG_FILES_META_DATA: HealthVar.AllLogFilesDetails,
+      },
+      "Successfully Fetched Health",
+      200
+    );
+  } catch (err) {
+    return sendErrorResponse(res, err.message, 500);
   }
 };
