@@ -1,3 +1,32 @@
+import fs from "fs";
+import readline from "readline";
+
+/**
+Count lines in a file efficiently (stream-based)
+@param {string} filePath - Path to the log file
+@returns {Promise<number>} - Total number of lines
+ */
+export async function countFileLines(filePath) {
+  return new Promise((resolve, reject) => {
+    try {
+      let lineCount = 0;
+
+      const stream = fs.createReadStream(filePath, { encoding: "utf8" });
+
+      const rl = readline.createInterface({
+        input: stream,
+        crlfDelay: Infinity,
+      });
+
+      rl.on("line", () => lineCount++);
+      rl.on("close", () => resolve(lineCount));
+      rl.on("error", reject);
+    } catch (error) {
+      reject(error);
+    }
+  });
+}
+
 /**
 Utility function to extract key from object case-insensitively
  */

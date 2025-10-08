@@ -3,6 +3,7 @@ import dotenv from "dotenv";
 import path from "path";
 import cors from "cors";
 import fs from "fs";
+import cron from "node-cron";
 import { fileURLToPath } from "url";
 import { readLatestFilesAndStoreFilesInDictionaryFormat } from "./handlers/contract-handler.js";
 import apiRoutes from "./routes/index.js";
@@ -28,9 +29,19 @@ import { readFolderContents } from "./handlers/config-details-handler.js";
 import { getLatencyOfApi } from "./middlewares/latency-middleware.js";
 import { DotNetdata } from "./utils/shashiBackend_FullHealthApi.js";
 import { getFormattedTime } from "./helpers/dateHelpers.js";
-import { writeServerIntializeLogFileAsync } from "./helpers/logHelpers.js";
+import {
+  getLogDirectoryPath,
+  writeServerIntializeLogFileAsync,
+} from "./helpers/logHelpers.js";
+import { serverStrateMessage } from "./helpers/ServerIntializeMessages.js";
+import {
+  errorHandler,
+  getQueryParams,
+  useMiddleware,
+} from "./middlewares/strategy-app-middlewares.js";
 import { AllServerMessages } from "./helpers/ServerIntializeMessages.js";
 import { HealthVar } from "./store/HealthVar.js";
+import { shutdownAppScheduler } from "./utils/scheduler.js";
 // Below code has been added start from below line started on 07/10/25 by paras to generate Logs
 
 // Code ended here by from below line started on 07/10/25 by paras to generate Logs
@@ -57,27 +68,6 @@ try {
   app.use(express.urlencoded({ extended: true }));
   app.use(getLatencyOfApi);
 
-  // app.use((req, res, next) => {
-  //   console.log("→ Incoming request:");
-  //   console.log("   • Host header:", req.get("Host")); // usually “example.com” or “example.com:3000”
-  //   console.log("   • req.hostname:", req.hostname); // stripped of port
-  //   console.log("   • req.originalUrl:", req.originalUrl); // path + query
-  //   console.log("   • Client IP:", req.ip);
-  //   next();
-  // });
-
-  // Example API route
-  // app.use(
-  //   "/api",
-  //   requireReferer,
-  //   cors(corsOptions),
-  //   express.json(),
-  //   (req, res) => {
-  //     // your API logic here
-  //     res.json({ req: req.headers });
-  //   }
-  // );
-
   const BUILD_DIR = path.join(__dirname, "frontend");
   // const LOGO_DIR = path.join(__dirname, "Company_logos");
   // Inject env once during startup
@@ -86,19 +76,18 @@ try {
     envMode,
     process.env.VITE_LOCAL_BACKEND_BASE_URL
   );
+
   const nonce = process.env.NONCE || "sbi12345";
   mutateHtmlFileWithNonce(BUILD_DIR, nonce);
+
   // Store contracts
   const BOD_Directorypath = process.env.BOD_DIRECTORY_PATH;
   // readLatestFilesAndStoreFilesInDictionaryFormat(BOD_Directorypath);
 
   // ********** new code to read the logs files for health monitiong by paras on 22-08-2025 *********
-  const LogFolderPath = path.join(`${__dirname}/logs/`);
+  const LogFolderPath = getLogDirectoryPath();
   readFolderContents(LogFolderPath);
   // code ended here by *********** paras  on 22-08-2025 ************
-
-  // API routes
-  app.use("/strategy/backend/v1", requireReferer, cors(corsOptions), apiRoutes);
 
   // This below function will read the Company Logos Folder  and will create a object with key will be starting name of file and value will be path of the file
   // function createObjectWithNameandPathForImages() {
@@ -144,33 +133,16 @@ try {
     }
   );
 
-  // Middleware to add rate limit to frontend app routes (not static assets)
-  app.use("/strategy", (req, res, next) => {
-    const isStaticAsset = req.path.match(
-      /\.(js|css|png|jpg|jpeg|svg|ico|json|map)$/
-    );
-    if (!isStaticAsset) {
-      return customLimiter(req, res, next);
-    }
-    return next();
-  });
-  // Middleware to protect frontend app routes (not static assets)
-  app.use("/strategy", (req, res, next) => {
-    const isStaticAsset = req.path.match(
-      /\.(js|css|png|jpg|jpeg|svg|ico|json|map)$/
-    );
-    if (!isStaticAsset) {
-      return verifyUserMiddleware(req, res, next);
-    }
-    return next();
-  });
+  // API routes
+  app.use("/strategy/backend/v1", requireReferer, cors(corsOptions), apiRoutes);
 
-  // const serveInjectedHtml = (req, res) => {
-  //   const html = injectUserIntoHtml(req, path.join(BUILD_DIR, "index.html"));
-  //   res.send(html);
-  // };
-  // app.get("/strategy", serveInjectedHtml);
-  // app.get("/strategy/*", serveInjectedHtml);
+  app.use(
+    "/strategy",
+    useMiddleware(getQueryParams),
+    useMiddleware(customLimiter),
+    useMiddleware(verifyUserMiddleware),
+    errorHandler
+  );
 
   // Serve static files
   // app.use("/strategy", express.static(path.join(BUILD_DIR)));
@@ -192,32 +164,28 @@ try {
     // res.send(html);
     res.sendFile(path.join(BUILD_DIR, "index.html"));
   });
-  // Catch-all to serve React app for other routes under /strategy
-  // app.get("/strategy/*", (req, res) => {
-  //   console.log("wow");
-  //   // const html = path.join(App, "index.html");
-  //   const html = injectUserIntoHtml(req, path.join(BUILD_DIR, "index.html"));
-  //   // console.log("wow", html);
-  //   // res.sendFile(path.join(BUILD_DIR, "index.html"));
-  //   res.send(html);
-  // });
-  // Start the server
 
-  app.listen(port, async () => {
-    const currentTime = getFormattedTime(new Date());
+  const server = app.listen(port, () => {
+    // const currentTime = getFormattedTime(new Date());
+    // Above line commented by inzamam as getFormattedTime was returning string date but below function need date object
+    const currentTime = new Date();
     const formattedMessage = `${AllServerMessages.sepratorLine}
                                                     ${AllServerMessages.serverStrateMessage} ${currentTime}
                             ${AllServerMessages.sepratorLine}
   `;
-    await writeServerIntializeLogFileAsync(formattedMessage, currentTime);
-    HealthVar.SERVER_CONFIG.serverStartTiming = currentTime;
+    writeServerIntializeLogFileAsync(formattedMessage, currentTime);
+    HealthVar.SERVER_CONFIG.serverStartTiming = getFormattedTime(currentTime);
     readLatestFilesAndStoreFilesInDictionaryFormat(BOD_Directorypath);
     console.log(`Server running on http://localhost:${port}`);
   });
 
+  // Schedule to run every day at 7:30 AM
+  const shutdownSchedulerTime = process.env.APP_SHUTDOWN_TIME;
+  cron.schedule(shutdownSchedulerTime, shutdownAppScheduler(server));
+
   // If terminal is closed using Ctrl + c
   process.on("SIGINT", async () => {
-    await writeServerIntializeLogFileAsync(
+    writeServerIntializeLogFileAsync(
       "                                   🛑 Server stopped (SIGINT) Ctrl + C"
     );
     process.exit(0);
@@ -225,7 +193,7 @@ try {
 
   // SIGTERM (kill or shutdown from system)
   process.on("SIGTERM", async () => {
-    await writeServerIntializeLogFileAsync(
+    writeServerIntializeLogFileAsync(
       "                                   🛑 Server stopped (SIGTERM) (Task Stopped)"
     );
     process.exit(0);
@@ -233,18 +201,13 @@ try {
 
   // Process exit ( almost all casses exept abrupt kill)
   process.on("exit", async (code) => {
-    fs.appendFileSync(
-      ServerIntializeLogFilePath,
+    writeServerIntializeLogFileAsync(
       `                                                    🛑 Server exited with code ${code}\n`
     );
   });
 
   process.on("SIGHUP", async () => {
-    // fs.appendFileSync(
-    //   ServerIntializeLogFilePath,
-    //   `                                                    🛑 Terminal or console has been closed directly\n`
-    // );
-    await writeServerIntializeLogFileAsync(
+    writeServerIntializeLogFileAsync(
       "                                   🛑  Terminal or console has been closed directly\n"
     );
     process.exit(0);
@@ -252,22 +215,25 @@ try {
 
   // Uncaught execeptions (carashses)
   process.on("uncaughtException", async (err) => {
-    await writeServerIntializeLogFileAsync(
+    console.log({ error: err.message });
+    writeServerIntializeLogFileAsync(
       `                                   💥 Uncaught Exception: ${err.message}`
     );
     process.exit(1);
   });
   process.on("unhadleRejection", async (reson, promise) => {
-    await writeServerIntializeLogFileAsync(
+    console.log({ error: err.message });
+    writeServerIntializeLogFileAsync(
       `                                   💥 Unhandle promise rejection: ${err.message}`
     );
     process.exit(1);
   });
 } catch (err) {
+  console.log({ err });
   const { writeServerIntializeLogFileAsync } = await import(
     "./helpers/logHelpers.js"
   );
-  await writeServerIntializeLogFileAsync(
+  writeServerIntializeLogFileAsync(
     `                                   🛑 Server exited Stratup code failed $${err}`
   );
   process.exit(1);

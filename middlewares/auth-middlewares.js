@@ -2,7 +2,12 @@ import { fileURLToPath } from "url";
 import { isValidUser } from "../handlers/user-handler.js";
 import path from "path";
 import { allowedHosts, allowedOrigins } from "../constants/auth-constants.js";
-import { createUserEntryLog } from "../handlers/log-handler.js";
+import {
+  createUserEntryLog,
+  getClientDetailsFromReq,
+} from "../handlers/log-handler.js";
+import { userLandingMessagesFormats } from "../helpers/logMessaagesHelpers.js";
+import { writeUserLandingLogFileAsync } from "../helpers/logHelpers.js";
 const __filename = fileURLToPath(import.meta.url);
 // const __dirname = path.dirname(
 //   __filename.replace("\\middlewares\\auth-middlewares.js", "\\server.js")
@@ -19,154 +24,40 @@ const __dirname = path.dirname(
 
 //Middleware to handle auth and theming
 export const verifyUserMiddleware = async (req, res, next) => {
-  const isStaticAsset = req.path.match(
-    /\.(js|css|png|jpg|jpeg|svg|ico|json|map)$/
-  );
-  if (!isStaticAsset) {
-    const normalizedQuery = {};
-    for (const key in req.query) {
-      normalizedQuery[key.toLowerCase()] = req.query[key];
-    }
-    const normalizedHeaders = {};
-    for (const key in req.headers) {
-      normalizedHeaders[key.toLowerCase()] = req.headers[key];
-    }
-    const normalizedCookies = {};
-    for (const key in req.cookies) {
-      normalizedCookies[key.toLowerCase()] = req.cookies[key];
-    }
-    // console.log({ normalizedCookies, normalizedHeaders, normalizedQuery });
-    // const uid = normalizedQuery.uid || req.cookies.uid || req.headers["uid"];
-    // const auth =
-    //   normalizedQuery.auth ||
-    //   req.cookies.auth ||
-    //   req.headers["authorization-token"];
-    // const theme = normalizedQuery.theme;
-    const uid =
-      normalizedHeaders["n-uid"] ||
-      normalizedQuery.uid ||
-      normalizedCookies.uid ||
-      null;
-    const auth =
-      normalizedHeaders["n-auth"] ||
-      normalizedQuery.auth ||
-      normalizedCookies.auth ||
-      null;
-    const theme =
-      normalizedHeaders["n-theme"] ||
-      normalizedQuery.theme ||
-      normalizedCookies.theme ||
-      null;
-    const lotqty =
-      normalizedHeaders["n-lotqty"] ||
-      normalizedQuery.lotqty ||
-      normalizedCookies.lotqty ||
-      null;
-    const drvflag =
-      normalizedHeaders["n-drvflag"] ||
-      normalizedQuery.drvflag ||
-      normalizedCookies.drvflag ||
-      null;
-    const fund =
-      normalizedHeaders["n-fund"] ||
-      normalizedQuery.fund ||
-      normalizedCookies.fund ||
-      null;
-    const aliasId =
-      normalizedHeaders["alias-id"] ||
-      normalizedQuery["alias-id"] ||
-      normalizedCookies["alias-id"] ||
-      null;
-    //these will be null in 1st journey and only will be passed in 2nd journey
-    // const bid =
-    //   normalizedHeaders["n-bid"] ||
-    //   normalizedQuery.bid ||
-    //   normalizedCookies.bid ||
-    //   null;
-    // const l =
-    //   normalizedHeaders["n-l"] ||
-    //   normalizedQuery.l ||
-    //   normalizedCookies.l ||
-    //   null;
-    // console.log("Intercepted Params:", {
-    //   uid,
-    //   auth,
-    //   theme,
-    //   drvflag,
-    //   lotqty,
-    //   bid,
-    //   fund,
-    //   l,
-    // });
+  try {
+    await writeUserLandingLogFileAsync({
+      data: userLandingMessagesFormats.VERIFYING_USER,
+    });
     // If no uid/auth found at all, block access
+    const { uid, auth } = res.locals.params;
     if (!uid || !auth) {
       console.log("No uid/auth found. Blocking access.");
-      return res.sendFile(path.join(__dirname, "public", "unauthorized.html"));
+      await writeUserLandingLogFileAsync({
+        data: userLandingMessagesFormats.REQUEST_REJECTED,
+      });
+      await writeUserLandingLogFileAsync({
+        data:
+          userLandingMessagesFormats.ERROR_FOUND +
+          userLandingMessagesFormats.NO_UID_OR_AUTH_FOUND,
+        newLines: [userLandingMessagesFormats.LINE_SEPARATOR],
+      });
+      return res
+        .status(403)
+        .sendFile(path.join(__dirname, "public", "unauthorized.html"));
     }
-    // Optional: Validate user
-    if (!(await isValidUser(uid, auth))) {
-      console.log("Invalid uid/auth. Blocking access.");
-      return res.sendFile(path.join(__dirname, "public", "unauthorized.html"));
-    }
-    // If query params were used, re-set the cookies for 24h
-    const cookieOptions = {
-      maxAge: 24 * 60 * 60 * 1000, // 24 hours
-      httpOnly: false,
-      sameSite: "strict",
-      secure: false,
-    };
+    // // Optional: Validate user
+    // // if (!(await isValidUser(uid, auth))) {
+    // //   console.log("Invalid uid/auth. Blocking access.");
+    // //   return res.sendFile(path.join(__dirname, "public", "unauthorized.html"));
+    // // }
 
-    let params = {};
-    if (uid) {
-      params["uid"] = uid;
-      res.cookie("uid", uid, cookieOptions);
-    }
-    if (auth) {
-      params["auth"] = auth;
-      res.cookie("auth", auth, cookieOptions);
-    }
-    if (theme) {
-      params["theme"] = theme;
-      res.cookie("theme", theme.toLowerCase(), cookieOptions);
-    }
-    if (drvflag) {
-      params["drvflag"] = drvflag;
-      res.cookie("drvflag", drvflag, cookieOptions);
-    }
-    if (lotqty) {
-      params["lotqty"] = lotqty;
-      res.cookie("lotqty", lotqty, cookieOptions);
-    }
-    // if (bid) {
-    //   res.cookie("bid", bid, cookieOptions);
-    // }
-    if (fund) {
-      params["fund"] = fund;
-      res.cookie("fund", fund, cookieOptions);
-    }
-    if (aliasId) {
-      params["alias-id"] = aliasId;
-      res.cookie("alias-id", aliasId, cookieOptions);
-    }
-
-    //Commented below if conditon code because we need log for every requuest - BY Inzamam - 26-09-25
-    // if (!req?.cookies?.hasLogged) {
-    res.locals.params = params;
-    createUserEntryLog({ req, params });
-    // const cookieOptionsForUserEntryLogs = {
-    //   httpOnly: false,
-    //   sameSite: "lax",
-    // };
-    // res.cookie("hasLogged", true, cookieOptionsForUserEntryLogs);
-    // }
-    // if (l) {
-    //   res.cookie("l", l, cookieOptions);
-    // }
-    // if (uid && auth) {
-    //   res.cookie("uid", uid, cookieOptions);
-    //   res.cookie("auth", auth, cookieOptions);
-    //   if (theme) res.cookie("theme", theme, cookieOptions);
-    // }
+    await writeUserLandingLogFileAsync({
+      data: userLandingMessagesFormats.VERIFIED_USER,
+      newLines: [userLandingMessagesFormats.LINE_SEPARATOR],
+    });
+    console.log({ params: res.locals.params });
+    // createUserEntryLog({ req, params: res.locals.params });
+    getClientDetailsFromReq(req, res);
 
     // Now remove these params from URL via redirect
     // const originalUrl = req.originalUrl.split("?")[0]; // remove query string
@@ -186,14 +77,11 @@ export const verifyUserMiddleware = async (req, res, next) => {
     // return res.redirect(cleanUrl);
     // }
     return next();
+    // }
+    // next();
+  } catch (error) {
+    next(error);
   }
-  next();
-  // console.log({ query: req.query, path: req.path });
-  // if (req.path === "/" || req.path === "/index.html") {
-
-  // } else {
-  //   return;
-  // }
 };
 
 //This will verify the host
