@@ -11,7 +11,7 @@ export async function writeServerIntializeLogFileAsync(
   const content = [`[${formattedTime}] => ${data}\n`];
   try {
     await fs.appendFile(filePath, content, "utf8");
-    console.log(`✅ File written to ${filePath}`);
+    // console.log(`✅ File written to ${filePath}`);
   } catch (err) {
     console.error("Error writing file:", err);
   }

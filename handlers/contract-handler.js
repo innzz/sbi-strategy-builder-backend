@@ -12,12 +12,7 @@ import {
 } from "../helpers/contractHelpers.js";
 import { getUnderlyingLogoPath } from "../helpers/logoHelper.js";
 import { writeServerIntializeLogFileAsync } from "../helpers/logHelpers.js";
-import {
-  breakLine,
-  fileReadingStartedMsg,
-  findingLatestFileMsg,
-  readingLatestFileMsg,
-} from "../helpers/ServerIntializeMessages.js";
+import { AllServerMessages } from "../helpers/ServerIntializeMessages.js";
 import { HealthVar } from "../store/HealthVar.js";
 import {
   ServerIntializeLogFilePath,
@@ -53,7 +48,10 @@ export const readLatestFilesAndStoreFilesInDictionaryFormat = async (
   let latestFilesDataOfExchanges = {};
   // This below logic is written by paras  on 07/10/25 to write log file in that it will mention that all file Reading has been started
 
-  writeServerIntializeLogFileAsync(fileReadingStartedMsg, new Date());
+  writeServerIntializeLogFileAsync(
+    AllServerMessages.fileReadingStartedMsg,
+    new Date()
+  );
 
   // Code ended by paras 07/10/25
 
@@ -238,7 +236,7 @@ const returnFilesDataOfExhange = async ({
 
       // Added below code for logging that this functions is reading new File code started by paras on 07-10-25
       writeServerIntializeLogFileAsync(
-        `${readingLatestFileMsg} of ${latest_Filename_And_Path.fileType}  ${latest_Filename_And_Path.fileName} ${latest_Filename_And_Path.folderPath}`,
+        `${AllServerMessages.readingLatestFileMsg} of ${latest_Filename_And_Path.fileType}  ${latest_Filename_And_Path.fileName} ${latest_Filename_And_Path.folderPath}`,
         getFormattedTime(new Date())
       );
       // Code ended by paras for logging that this functions is finding new File on 07-10-25
@@ -279,10 +277,13 @@ const returnFilesDataOfExhange = async ({
           });
         });
       writeServerIntializeLogFileAsync(
-        `${fileReadSuccessfullyMessage} of ${latest_Filename_And_Path.fileType}  ${latest_Filename_And_Path.fileName} ${latest_Filename_And_Path.folderPath}`,
+        `${AllServerMessages.fileReadSuccessfullyMessage} of ${latest_Filename_And_Path.fileType}  ${latest_Filename_And_Path.fileName} ${latest_Filename_And_Path.folderPath}`,
         getFormattedTime(new Date())
       );
-      writeServerIntializeLogFileAsync(breakLine, getFormattedTime(new Date()));
+      writeServerIntializeLogFileAsync(
+        AllServerMessages.breakLine,
+        getFormattedTime(new Date())
+      );
 
       const fileDataOfFileType = await returnFileDataOfFileType({
         fileName: latest_Filename_And_Path.fileName,
@@ -307,7 +308,7 @@ const returnFilesDataOfIndices = async ({
 }) => {
   let allFilesDataOfIndices = {};
   writeServerIntializeLogFileAsync(
-    `${readingLatestFileMsg} of ${indexfileReadingSource.fileType} ${indexfileReadingSource.fileName} ${indexfileReadingSource.folderPath}`,
+    `${AllServerMessages.readingLatestFileMsg} of ${indexfileReadingSource.fileType} ${indexfileReadingSource.fileName} ${indexfileReadingSource.folderPath}`,
     getFormattedTime(new Date())
   );
   const returnFileDataOfFileType = ({ folderPath, fileName, fileType }) =>
@@ -347,10 +348,13 @@ const returnFilesDataOfIndices = async ({
     });
 
   writeServerIntializeLogFileAsync(
-    `${fileReadSuccessfullyMessage} of ${indexfileReadingSource.fileType}  ${indexfileReadingSource.fileName} ${indexfileReadingSource.folderPath}`,
+    `${AllServerMessages.fileReadSuccessfullyMessage} of ${indexfileReadingSource.fileType}  ${indexfileReadingSource.fileName} ${indexfileReadingSource.folderPath}`,
     new Date()
   );
-  writeServerIntializeLogFileAsync(breakLine, getFormattedTime(new Date()));
+  writeServerIntializeLogFileAsync(
+    AllServerMessages.breakLine,
+    getFormattedTime(new Date())
+  );
 
   const fileDataOfFileType = await returnFileDataOfFileType({
     fileName: indexfileReadingSource.fileName,
@@ -371,7 +375,7 @@ const returnFilesDataOfIndices = async ({
 function getLatestFile({ exchangeType, folderPath, fileType }) {
   // Added below code for logging that this functions is finding new File code started by paras on 07-10-25
   writeServerIntializeLogFileAsync(
-    `${findingLatestFileMsg} ${exchangeType} ${fileType} ${folderPath}`,
+    `${AllServerMessages.findingLatestFileMsg} ${exchangeType} ${fileType} ${folderPath}`,
     getFormattedTime(new Date())
   );
   // Code ended by paras for logging that this functions is finding new File on 07-10-25
