@@ -3,6 +3,7 @@ import dotenv from "dotenv";
 import path from "path";
 import cors from "cors";
 import fs from "fs";
+import cron from "node-cron";
 import { fileURLToPath } from "url";
 import { readLatestFilesAndStoreFilesInDictionaryFormat } from "./handlers/contract-handler.js";
 import apiRoutes from "./routes/index.js";
@@ -39,6 +40,7 @@ import {
   useMiddleware,
 } from "./middlewares/strategy-app-middlewares.js";
 import { AllServerMessages } from "./helpers/ServerIntializeMessages.js";
+import { shutdownAppScheduler } from "./utils/scheduler.js";
 // Below code has been added start from below line started on 07/10/25 by paras to generate Logs
 
 // Code ended here by from below line started on 07/10/25 by paras to generate Logs
@@ -162,7 +164,7 @@ try {
     res.sendFile(path.join(BUILD_DIR, "index.html"));
   });
 
-  app.listen(port, () => {
+  const server = app.listen(port, () => {
     // const currentTime = getFormattedTime(new Date());
     // Above line commented by inzamam as getFormattedTime was returning string date but below function need date object
     const currentTime = new Date();
@@ -175,6 +177,9 @@ try {
     console.log(`Server running on http://localhost:${port}`);
   });
 
+  // Schedule to run every day at 7:30 AM
+  const shutdownSchedulerTime = process.env.APP_SHUTDOWN_TIME;
+  cron.schedule(shutdownSchedulerTime, shutdownAppScheduler(server));
 
   // If terminal is closed using Ctrl + c
   process.on("SIGINT", async () => {
@@ -194,8 +199,7 @@ try {
 
   // Process exit ( almost all casses exept abrupt kill)
   process.on("exit", async (code) => {
-    fs.appendFileSync(
-      ServerIntializeLogFilePath,
+    writeServerIntializeLogFileAsync(
       `                                                    🛑 Server exited with code ${code}\n`
     );
   });
