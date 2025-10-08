@@ -36,15 +36,22 @@ export function formatReadableTimestamp(date = new Date()) {
 }
 
 export const getFormattedTime = (date = new Date()) => {
-  const fullTimeString = date;
-  return fullTimeString.toLocaleString("en-GB", {
-    day: "numeric",
-    month: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "numeric",
-    second: "numeric",
-    hour12: true,
-  });
-  //17/9/2025, 11:45:60 pm
+  try {
+    const fullTimeString = date;
+    const formattedTimeString = fullTimeString.toLocaleString("en-GB", {
+      day: "numeric",
+      month: "numeric",
+      year: "numeric",
+      hour: "numeric",
+      minute: "numeric",
+      second: "numeric",
+      hour12: true,
+    });
+    const milliSeconds = date.getMilliseconds().toString().padStart(3,"0");
+    return formattedTimeString.replace(" am", `.${milliSeconds} am`).replace(" pm", `.${milliSeconds} pm`);
+    //17/9/2025, 11:45:60 pm
+    
+  } catch (error) {
+    console.log({error})
+  }
 };

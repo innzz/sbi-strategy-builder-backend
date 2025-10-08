@@ -6,14 +6,14 @@ export const customLimiter = rateLimit({
   keyGenerator: async (req, res) => {
     const { uid } = res.locals.params;
     const key = uid;
-    console.log("Key used for rate limiting:", uid);
+    // console.log("Key used for rate limiting:", uid);
     return key;
   },
   message: { error: "Too many requests, please try again later." },
   statusCode: 429,
   headers: true,
   handler: (req, res, next, options) => {
-    console.log({ custom: "limitter" });
+    // console.log({ custom: "limitter" });
     const retryAfter = Math.ceil(options.windowMs / 1000); // should be 10
     res.set("Retry-After", retryAfter.toString());
     const { uid } = res.locals.params;

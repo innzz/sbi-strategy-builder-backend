@@ -12,14 +12,9 @@ import {
 } from "../helpers/contractHelpers.js";
 import { getUnderlyingLogoPath } from "../helpers/logoHelper.js";
 import { writeServerIntializeLogFileAsync } from "../helpers/logHelpers.js";
-import {
-  breakLine,
-  fileReadingStartedMsg,
-  findingLatestFileMsg,
-  readingLatestFileMsg,
-} from "../helpers/ServerIntializeMessages.js";
+import { AllServerMessages } from "../helpers/ServerIntializeMessages.js";
 import { HealthVar } from "../store/HealthVar.js";
-import { ServerIntializeLogFilePath } from "../helpers/ServerIntializeMessages.js";
+import { countFileLines } from "../helpers/commonHelpers.js";
 export const readLatestFilesAndStoreFilesInDictionaryFormat = async (
   directoryPath
 ) => {
@@ -51,8 +46,8 @@ export const readLatestFilesAndStoreFilesInDictionaryFormat = async (
   // This below logic is written by paras  on 07/10/25 to write log file in that it will mention that all file Reading has been started
 
   writeServerIntializeLogFileAsync(
-    fileReadingStartedMsg,
-    getFormattedTime(new Date())
+    AllServerMessages.fileReadingStartedMsg,
+    new Date()
   );
 
   // Code ended by paras 07/10/25
@@ -226,13 +221,10 @@ const returnFilesDataOfExhange = async ({
   directoryPath,
 }) => {
   console.log("filesReadingSource", filesReadingSource);
-
   let allFilesDataOfExhange = {};
   await Promise.all(
     filesReadingSource.map(async (file) => {
-      writeServerIntializeLogFileAsync(breakLine, getFormattedTime(new Date()));
-
-      const latest_Filename_And_Path = getLatestFile({
+      const latest_Filename_And_Path = await getLatestFile({
         exchangeType: file?.stockExchange_Subvalue,
         folderPath: file?.folderPath,
         fileType: file?.fileType,
@@ -241,8 +233,10 @@ const returnFilesDataOfExhange = async ({
 
       // Added below code for logging that this functions is reading new File code started by paras on 07-10-25
       writeServerIntializeLogFileAsync(
-        `${readingLatestFileMsg} of ${latest_Filename_And_Path.fileType}  ${latest_Filename_And_Path.fileName} ${latest_Filename_And_Path.folderPath}`,
-        getFormattedTime(new Date())
+        `${AllServerMessages.readingLatestFileMsg} of ${latest_Filename_And_Path.fileType}  ${latest_Filename_And_Path.fileName} ${latest_Filename_And_Path.folderPath}`,
+        // getFormattedTime(new Date())
+        //Above line commented by inzamam as getFormattedTime was returning string date but below function need date object
+        new Date()
       );
       // Code ended by paras for logging that this functions is finding new File on 07-10-25
 
@@ -281,13 +275,30 @@ const returnFilesDataOfExhange = async ({
             resolve(fileDataOfFileType);
           });
         });
+      writeServerIntializeLogFileAsync(
+        `${AllServerMessages.fileReadSuccessfullyMessage} ${latest_Filename_And_Path.fileType}  ${latest_Filename_And_Path.fileName} ${latest_Filename_And_Path.folderPath}`,
+        // getFormattedTime(new Date())
+        //Above line commented by inzamam as getFormattedTime was returning string date but below function need date object
+        new Date()
+      );
+      writeServerIntializeLogFileAsync(
+        `Count Of ${latest_Filename_And_Path.fileType}  ${latest_Filename_And_Path.fileName} is ${latest_Filename_And_Path.count} `,
+        // getFormattedTime(new Date())
+        //Above line commented by inzamam as getFormattedTime was returning string date but below function need date object
+        new Date()
+      );
+      writeServerIntializeLogFileAsync(
+        AllServerMessages.breakLine,
+        // getFormattedTime(new Date())
+        //Above line commented by inzamam as getFormattedTime was returning string date but below function need date object
+        new Date()
+      );
 
       const fileDataOfFileType = await returnFileDataOfFileType({
         fileName: latest_Filename_And_Path.fileName,
         fileType: latest_Filename_And_Path.fileType,
         folderPath: latest_Filename_And_Path.folderPath,
       });
-
       allFilesDataOfExhange = {
         [exchange]: {
           ...allFilesDataOfExhange[exchange],
@@ -304,110 +315,153 @@ const returnFilesDataOfIndices = async ({
   indexfileReadingSource,
   directoryPath,
 }) => {
-  let allFilesDataOfIndices = {};
-  writeServerIntializeLogFileAsync(breakLine, getFormattedTime(new Date()));
-  writeServerIntializeLogFileAsync(
-    `${readingLatestFileMsg} of ${indexfileReadingSource.fileType} ${indexfileReadingSource.fileName} ${indexfileReadingSource.folderPath}`,
-    getFormattedTime(new Date())
-  );
-  const returnFileDataOfFileType = ({ folderPath, fileName, fileType }) =>
-    new Promise((resolve, reject) => {
-      const filePath = path.join(folderPath, fileName);
-      fs.readFile(filePath, "utf-8", (err, data) => {
-        if (err) {
-          console.log(`Error while reading the file : ${filePath}`, err);
-          return;
-        }
-        const rows = data.split("\n");
-        // code started from paras on 190825 for api health monitoring
-        let filePath = `${folderPath}/${fileName}`;
-        HealthVar.HealthStats[fileType] = {
-          fileType: fileType,
-          fileName: fileName,
-          count: rows.length,
-          lastModified: getLastModifiedTimeOfFile(filePath)?.toLocaleString(),
-          fileExtension: path.extname(filePath).slice(1),
-          filePath,
-        };
-        // HealthVar.SERVER_CONFIG[`CONTRACT_PATH_${fileType}`] = filePath;
-        // HealthVar.SERVER_CONFIG[`ERROR_LOG_FOLDER`] = path.join(
-        //   directoryName,
-        //   "logs"
-        // );
-        // HealthVar.SERVER_CONFIG[`ERROR_LOG_FOLDER`] = path.join(
-        //   directoryName,
-        //   "logs"
-        // );
-        // HealthVar.SERVER_CONFIG["SERVER_PORT"] = `${port}`;
-        // code ended from paras on 190825 for api health monitoring
-        const fileDataOfFileType = { [fileType]: rows };
-        // const rows = data.split("\n");
-        resolve(fileDataOfFileType);
+  try {
+    let allFilesDataOfIndices = {};
+    writeServerIntializeLogFileAsync(
+      `${AllServerMessages.readingLatestFileMsg} of ${indexfileReadingSource.fileType} ${indexfileReadingSource.fileName} ${indexfileReadingSource.folderPath}`,
+      // getFormattedTime(new Date())
+      //Above line commented by inzamam as getFormattedTime was returning string date but below function need date object
+      new Date()
+    );
+
+    const returnFileDataOfFileType = ({ folderPath, fileName, fileType }) =>
+      new Promise((resolve, reject) => {
+        const filePath = path.join(folderPath, fileName);
+        fs.readFile(filePath, "utf-8", (err, data) => {
+          if (err) {
+            console.log(`Error while reading the file : ${filePath}`, err);
+            return;
+          }
+          const rows = data.split("\n");
+          // code started from paras on 190825 for api health monitoring
+          let filePath = `${folderPath}/${fileName}`;
+          HealthVar.HealthStats[fileType] = {
+            fileType: fileType,
+            fileName: fileName,
+            count: rows.length,
+            lastModified: getLastModifiedTimeOfFile(filePath)?.toLocaleString(),
+            fileExtension: path.extname(filePath).slice(1),
+            filePath,
+          };
+          // HealthVar.SERVER_CONFIG[`CONTRACT_PATH_${fileType}`] = filePath;
+          // HealthVar.SERVER_CONFIG[`ERROR_LOG_FOLDER`] = path.join(
+          //   directoryName,
+          //   "logs"
+          // );
+          // HealthVar.SERVER_CONFIG[`ERROR_LOG_FOLDER`] = path.join(
+          //   directoryName,
+          //   "logs"
+          // );
+          // HealthVar.SERVER_CONFIG["SERVER_PORT"] = `${port}`;
+          // code ended from paras on 190825 for api health monitoring
+          const fileDataOfFileType = { [fileType]: rows };
+          // const rows = data.split("\n");
+          resolve(fileDataOfFileType);
+        });
       });
+
+    const fileDataOfFileType = await returnFileDataOfFileType({
+      fileName: indexfileReadingSource.fileName,
+      fileType: indexfileReadingSource.fileType,
+      folderPath: indexfileReadingSource.folderPath,
     });
 
-  const fileDataOfFileType = await returnFileDataOfFileType({
-    fileName: indexfileReadingSource.fileName,
-    fileType: indexfileReadingSource.fileType,
-    folderPath: indexfileReadingSource.folderPath,
-  });
+    writeServerIntializeLogFileAsync(
+      `${AllServerMessages.fileReadSuccessfullyMessage} of ${indexfileReadingSource.fileType}  ${indexfileReadingSource.fileName} ${indexfileReadingSource.folderPath}`,
+      new Date()
+    );
+    writeServerIntializeLogFileAsync(
+      `Count Of ${indexfileReadingSource.fileType}  ${
+        indexfileReadingSource.fileName
+      } is ${
+        fileDataOfFileType[
+          indexfileReadingSource.fileType
+        ].length
+      } `,
+      // getFormattedTime(new Date())
+      //Above line commented by inzamam as getFormattedTime was returning string date but below function need date object
+      new Date()
+    );
+    writeServerIntializeLogFileAsync(
+      AllServerMessages.breakLine,
+      // getFormattedTime(new Date())
+      //Above line commented by inzamam as getFormattedTime was returning string date but below function need date object
+      new Date()
+    );
 
-  allFilesDataOfIndices = {
-    [indexfileReadingSource.fileType]: {
-      ...allFilesDataOfIndices[indexfileReadingSource.fileType],
-      ...fileDataOfFileType,
-    },
-  };
+    allFilesDataOfIndices = {
+      [indexfileReadingSource.fileType]: {
+        ...allFilesDataOfIndices[indexfileReadingSource.fileType],
+        ...fileDataOfFileType,
+      },
+    };
 
-  return allFilesDataOfIndices;
+    return allFilesDataOfIndices;
+  } catch (error) {
+    console.log({ error });
+  }
 };
 
-function getLatestFile({ exchangeType, folderPath, fileType }) {
-  // Added below code for logging that this functions is finding new File code started by paras on 07-10-25
-  writeServerIntializeLogFileAsync(
-    `${findingLatestFileMsg} ${exchangeType} ${fileType} ${folderPath}`,
-    getFormattedTime(new Date())
-  );
-  // Code ended by paras for logging that this functions is finding new File on 07-10-25
+async function getLatestFile({ exchangeType, folderPath, fileType }) {
+  try {
+    // Added below code for logging that this functions is finding new File code started by paras on 07-10-25
+    writeServerIntializeLogFileAsync(
+      `${AllServerMessages.findingLatestFileMsg} ${exchangeType} ${fileType} ${folderPath}`,
+      // getFormattedTime(new Date())
+      //Above line commented by inzamam as getFormattedTime was returning string date but below function need date object
+      new Date()
+    );
+    // Code ended by paras for logging that this functions is finding new File on 07-10-25
 
-  //below code  Read all files from the specified folder
-  const allFiles = fs.readdirSync(folderPath);
-  // Filter files matching the given stockExchangeSubvalue i.e NSE_CM or NSE_FO ... etc. and ending with .csv
-  const filteredCsvFiles = allFiles.filter(
-    (file) => file.endsWith(".csv") && file.startsWith(exchangeType)
-  );
-  //below code  getting the Array with date in  ISO 8601 format
-  const extractedDatesArray = filteredCsvFiles.map((file) => {
-    // (+unixTimestamp + 315532800) * 1000
-    // console.log(Number(file.split("_")[3].split(".")[0]));
-    // const cdate = new Date(Number(file.split("_")[3].split(".")[0])); // Extract and convert date part in string date format
-    // const cdate = new Date(file.split("_")[3]); // Extract and convert date part in string date format
-    const dateString = file.split("_")[3];
-    // Extract day, month, and year
-    const day = parseInt(dateString.slice(0, 2), 10) + 1;
-    const month = parseInt(dateString.slice(2, 4), 10) - 1; // Months are 0-indexed in JS (0 = January)
-    const year = parseInt(dateString.slice(4, 8), 10);
-    // Create a Date object
-    const cdate = new Date(year, month, day);
-    return {
-      fileName: file,
-      fileType,
-      date: cdate,
-      folderPath,
-    };
-  });
+    //below code  Read all files from the specified folder
+    const allFiles = fs.readdirSync(folderPath);
+    // Filter files matching the given stockExchangeSubvalue i.e NSE_CM or NSE_FO ... etc. and ending with .csv
+    const filteredCsvFiles = allFiles.filter(
+      (file) => file.endsWith(".csv") && file.startsWith(exchangeType)
+    );
+    //below code  getting the Array with date in  ISO 8601 format
+    const extractedDatesArray = filteredCsvFiles.map((file) => {
+      // (+unixTimestamp + 315532800) * 1000
+      // console.log(Number(file.split("_")[3].split(".")[0]));
+      // const cdate = new Date(Number(file.split("_")[3].split(".")[0])); // Extract and convert date part in string date format
+      // const cdate = new Date(file.split("_")[3]); // Extract and convert date part in string date format
+      const dateString = file.split("_")[3];
+      // Extract day, month, and year
+      const day = parseInt(dateString.slice(0, 2), 10) + 1;
+      const month = parseInt(dateString.slice(2, 4), 10) - 1; // Months are 0-indexed in JS (0 = January)
+      const year = parseInt(dateString.slice(4, 8), 10);
+      // Create a Date object
+      const cdate = new Date(year, month, day);
+      return {
+        fileName: file,
+        fileType,
+        date: cdate,
+        folderPath,
+      };
+    });
 
-  // below code  return filename which only has valid date
-  const validFilesArray = extractedDatesArray
-    .filter((file) => {
-      return !isNaN(file.date); // Keep only elements where file.date is a valid number
-    })
-    .filter((file) => !isNaN(file.date)); // Ensure valid date
-  // below code This is sort array according to the latest date at 0 index
-  const sortedDateArray = validFilesArray.sort((a, b) => {
-    return b.date - a.date;
-  });
-  return sortedDateArray.length > 0 ? sortedDateArray[0] : null;
+    // below code  return filename which only has valid date
+    const validFilesArray = extractedDatesArray
+      .filter((file) => {
+        return !isNaN(file.date); // Keep only elements where file.date is a valid number
+      })
+      .filter((file) => !isNaN(file.date)); // Ensure valid date
+    // below code This is sort array according to the latest date at 0 index
+    const sortedDateArray = validFilesArray.sort((a, b) => {
+      return b.date - a.date;
+    });
+
+    const latestFile = sortedDateArray.length > 0 ? sortedDateArray[0] : null;
+
+    if (latestFile) {
+      const count = await countFileLines(
+        path.join(latestFile.folderPath, latestFile.fileName)
+      );
+      return { ...latestFile, count };
+    }
+  } catch (error) {
+    console.log({ error });
+  }
 }
 
 function returnDataOfFilesInDictionaryFormatOfExchange({

@@ -26,7 +26,6 @@ export const useMiddleware = (middleware) => {
     );
 
     if (!isStaticAsset) {
-      console.log("stattis", isStaticAsset);
       return middleware(req, res, next);
     }
     next();
@@ -38,12 +37,13 @@ export const getQueryParams = async (req, res, next) => {
     const reqStartHrTime = process.hrtime();
     const reqStartTime = new Date();
     //Request Started
-    await writeUserLandingLogFileAsync({
+     writeUserLandingLogFileAsync({
+      currentTime: reqStartTime,
       prevLines: [`\n`, `\n`],
       data: userLandingMessagesFormats.REQUEST_STARTED,
     });
     //Searching Params in Query
-    await writeUserLandingLogFileAsync({
+     writeUserLandingLogFileAsync({
       data: userLandingMessagesFormats.SEARCHING_PARAMS + " in Query",
     });
     const normalizedQuery = {};
@@ -51,7 +51,7 @@ export const getQueryParams = async (req, res, next) => {
       normalizedQuery[key.toLowerCase()] = req.query[key];
     }
     //Params Found in Query
-    await writeUserLandingLogFileAsync({
+     writeUserLandingLogFileAsync({
       data:
         userLandingMessagesFormats.FOUND_PARAMS +
         " in Query => " +
@@ -59,7 +59,7 @@ export const getQueryParams = async (req, res, next) => {
         JSON.stringify(normalizedQuery),
     });
     //Searching Params in Headers
-    await writeUserLandingLogFileAsync({
+     writeUserLandingLogFileAsync({
       data: userLandingMessagesFormats.SEARCHING_PARAMS + " in Headers",
     });
     const normalizedHeaders = {};
@@ -67,7 +67,7 @@ export const getQueryParams = async (req, res, next) => {
       normalizedHeaders[key.toLowerCase()] = req.headers[key];
     }
     //Params Found in Headers
-    await writeUserLandingLogFileAsync({
+     writeUserLandingLogFileAsync({
       data:
         userLandingMessagesFormats.FOUND_PARAMS +
         " in Headers => " +
@@ -75,7 +75,7 @@ export const getQueryParams = async (req, res, next) => {
         JSON.stringify(normalizedHeaders),
     });
     //Searching Params in Cookies
-    await writeUserLandingLogFileAsync({
+     writeUserLandingLogFileAsync({
       data: userLandingMessagesFormats.SEARCHING_PARAMS + " in Cookies",
     });
     const normalizedCookies = {};
@@ -83,7 +83,7 @@ export const getQueryParams = async (req, res, next) => {
       normalizedCookies[key.toLowerCase()] = req.cookies[key];
     }
     //Params Found in Cookies
-    await writeUserLandingLogFileAsync({
+     writeUserLandingLogFileAsync({
       data:
         userLandingMessagesFormats.FOUND_PARAMS +
         " in Cookies => " +
@@ -175,7 +175,7 @@ export const getQueryParams = async (req, res, next) => {
     }
 
     //Preparing params for user
-    await writeUserLandingLogFileAsync({
+     writeUserLandingLogFileAsync({
       data: userLandingMessagesFormats.PARAMS_WILL_SET_FOR_USER,
       newLines: paramsStringForLog,
     });
@@ -184,12 +184,12 @@ export const getQueryParams = async (req, res, next) => {
 
     if (Object.keys(params).length < 1) {
       //Preparing params for user
-      await writeUserLandingLogFileAsync({
+       writeUserLandingLogFileAsync({
         data: userLandingMessagesFormats.NO_PARAMS_FOUND,
         newLines: paramsStringForLog,
       });
     } else {
-      await writeUserLandingLogFileAsync({
+       writeUserLandingLogFileAsync({
         data: userLandingMessagesFormats.PARAMS_SET_FOR_USER,
         newLines: [userLandingMessagesFormats.LINE_SEPARATOR],
       });
@@ -202,7 +202,8 @@ export const getQueryParams = async (req, res, next) => {
       const method = req.method;
       const statusCode = res.statusCode.toString();
       const status = statusCode.startsWith("2") ? "success" : "error";
-      await writeUserLandingLogFileAsync({
+       writeUserLandingLogFileAsync({
+        currentTime: resTime,
         data: userLandingMessagesFormats.RESPONSE_SENT,
         newLines: userLandingMessagesFormats.RESPONSE_DETAILS.replaceAll(
           "<<reqTime>>",
@@ -214,7 +215,7 @@ export const getQueryParams = async (req, res, next) => {
           .replaceAll("<<statusCode>>", statusCode)
           .replaceAll("<<status>>", status),
       });
-      await writeUserLandingLogFileAsync({
+       writeUserLandingLogFileAsync({
         data: userLandingMessagesFormats.REQUEST_CLOSED,
       });
 
@@ -231,10 +232,10 @@ export const getQueryParams = async (req, res, next) => {
 
 export const errorHandler = async (err, req, res, next) => {
   const errorMessage = err.message || "Something went wrong!";
-  await writeUserLandingLogFileAsync({
+   writeUserLandingLogFileAsync({
     data: userLandingMessagesFormats.REQUEST_REJECTED,
   });
-  await writeUserLandingLogFileAsync({
+   writeUserLandingLogFileAsync({
     data: userLandingMessagesFormats.ERROR_FOUND + errorMessage,
     newLines: [userLandingMessagesFormats.LINE_SEPARATOR],
   });

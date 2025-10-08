@@ -4,6 +4,7 @@ import { HealthVar, logFilesMap } from "../store/HealthVar.js";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { getLastModifiedTimeOfFile } from "./contract-handler.js";
+import { countFileLines } from "../helpers/commonHelpers.js";
 
 const removeLocalHostAndIpFromAllowedHost = (allowedHostString) => {
   const isIp = /^\d{1,3}(\.\d{1,3}){3}(:\d+)?$/; // 192.168.x.x or 172.21.101.150
@@ -129,17 +130,20 @@ export const readFileCommonFunction = async (
     serverConfig.BOD_START_TIME = "07:00:00";
     serverConfig.BOD_TIME = "08:00:00";
     serverConfig.BOD_TIME = "08:00:00";
-    const data = await readFileData(filePath);
+    // const data = await readFileData(filePath);
+    // console.log({data})
     HealthVar.AllLogFilesDetails;
-    const lines = data.split(/\r?\n/);
+    // const lines = data.split(/\r?\n/);
     // 3️⃣ Count lines that start with the marker
-    const count = lines.reduce((acc, line) => {
-      // Trim leading spaces (the log uses a leading arrow and space)
-      if (line.trim().includes(entryStartsWith)) {
-        return acc + 1;
-      }
-      return acc;
-    }, 0);
+    // const count = lines.reduce((acc, line) => {
+    //   // Trim leading spaces (the log uses a leading arrow and space)
+    //   if (line.trim().includes(entryStartsWith)) {
+    //     return acc + 1;
+    //   }
+    //   return acc;
+    // }, 0);
+    const count = await countFileLines(filePath);
+    // console.log({ count , filePath});
     updateLogFileMetaDataset(filePath, fileName, count);
     // console.log("User Entry count", count);
   } catch (err) {
@@ -195,7 +199,8 @@ export const updateLogFileMetaDataset = (filePath, fileName, count) => {
 // this below function will read the file and return the data
 export const readFileData = async (filePath) => {
   try {
-    const data = await fs.readFile(filePath, "utf8");
+    // console.log({filePath}, "reading file from path")
+    const data = await fs.readFile(filePath, "utf-8");
     return data;
   } catch (err) {
     console.log("error occured while reading the file", err);
