@@ -30,6 +30,7 @@ import { DotNetdata } from "./utils/shashiBackend_FullHealthApi.js";
 import { getFormattedTime } from "./helpers/dateHelpers.js";
 import { writeServerIntializeLogFileAsync } from "./helpers/logHelpers.js";
 import { AllServerMessages } from "./helpers/ServerIntializeMessages.js";
+import { HealthVar } from "./store/HealthVar.js";
 // Below code has been added start from below line started on 07/10/25 by paras to generate Logs
 
 // Code ended here by from below line started on 07/10/25 by paras to generate Logs
@@ -209,6 +210,7 @@ try {
                             ${AllServerMessages.sepratorLine}
   `;
     await writeServerIntializeLogFileAsync(formattedMessage, currentTime);
+    HealthVar.SERVER_CONFIG.serverStartTiming = currentTime;
     readLatestFilesAndStoreFilesInDictionaryFormat(BOD_Directorypath);
     console.log(`Server running on http://localhost:${port}`);
   });

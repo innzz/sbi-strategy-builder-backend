@@ -217,8 +217,8 @@ export const getHealth = async (req, res) => {
         // API_MONITORING: HealthVar.APIDetails,
         API_MONITORING: latencyTracker.trackers,
         SERVER_CONFIG: HealthVar.SERVER_CONFIG,
-        ROUTES_MAP: HealthVar.AllAPIEndPoints,
-        LOG_FILES_META_DATA: HealthVar.AllLogFilesDetails,
+        // ROUTES_MAP: HealthVar.AllAPIEndPoints,
+        // LOG_FILES_META_DATA: HealthVar.AllLogFilesDetails,
       },
       "Successfully Fetched Health",
       200

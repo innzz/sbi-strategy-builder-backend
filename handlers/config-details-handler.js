@@ -4,6 +4,7 @@ import { HealthVar, logFilesMap } from "../store/HealthVar.js";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { getLastModifiedTimeOfFile } from "./contract-handler.js";
+import { cronToHumanReadable } from "../helpers/logHelpers.js";
 
 const removeLocalHostAndIpFromAllowedHost = (allowedHostString) => {
   const isIp = /^\d{1,3}(\.\d{1,3}){3}(:\d+)?$/; // 192.168.x.x or 172.21.101.150
@@ -117,11 +118,16 @@ export const readFileCommonFunction = async (
     //   console.log("process", process.env);
     serverConfig.app_name = "node_app";
     serverConfig.enviorment = process.env.NODE_ENV;
+    serverConfig.shutDownTime = cronToHumanReadable(
+      process.env.APP_SHUTDOWN_TIME
+    );
+
     serverConfig.port = port;
     serverConfig.apI_LIMIT_PER_SECONDS = 10;
     serverConfig.allowed_domains = removeLocalHostAndIpFromAllowedHost(
       process.env.ALLOWED_HOSTS
     );
+
     serverConfig.NSEFO_EXP_TIME = "15:30";
     serverConfig.BSEFO_EXP_TIME = "15:30";
     serverConfig.MARKET_START_FO = "09:15:00";
