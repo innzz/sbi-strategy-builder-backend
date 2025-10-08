@@ -30,6 +30,11 @@ import { DotNetdata } from "./utils/shashiBackend_FullHealthApi.js";
 import { getFormattedTime } from "./helpers/dateHelpers.js";
 import { writeServerIntializeLogFileAsync } from "./helpers/logHelpers.js";
 import { serverStrateMessage } from "./helpers/ServerIntializeMessages.js";
+import {
+  errorHandler,
+  getQueryParams,
+  useMiddleware,
+} from "./middlewares/strategy-app-middlewares.js";
 // Below code has been added start from below line started on 07/10/25 by paras to generate Logs
 
 // Code ended here by from below line started on 07/10/25 by paras to generate Logs
@@ -138,25 +143,32 @@ app.get(
 );
 
 // Middleware to add rate limit to frontend app routes (not static assets)
-app.use("/strategy", (req, res, next) => {
-  const isStaticAsset = req.path.match(
-    /\.(js|css|png|jpg|jpeg|svg|ico|json|map)$/
-  );
-  if (!isStaticAsset) {
-    return customLimiter(req, res, next);
-  }
-  return next();
-});
+// app.use("/strategy", (req, res, next) => {
+//   const isStaticAsset = req.path.match(
+//     /\.(js|css|png|jpg|jpeg|svg|ico|json|map)$/
+//   );
+//   if (!isStaticAsset) {
+//     return customLimiter(req, res, next);
+//   }
+//   return next();
+// });
+app.use(
+  "/strategy",
+  useMiddleware(getQueryParams),
+  useMiddleware(customLimiter),
+  useMiddleware(verifyUserMiddleware),
+  errorHandler
+);
 // Middleware to protect frontend app routes (not static assets)
-app.use("/strategy", (req, res, next) => {
-  const isStaticAsset = req.path.match(
-    /\.(js|css|png|jpg|jpeg|svg|ico|json|map)$/
-  );
-  if (!isStaticAsset) {
-    return verifyUserMiddleware(req, res, next);
-  }
-  return next();
-});
+// app.use("/strategy", (req, res, next) => {
+//   const isStaticAsset = req.path.match(
+//     /\.(js|css|png|jpg|jpeg|svg|ico|json|map)$/
+//   );
+//   if (!isStaticAsset) {
+//     return verifyUserMiddleware(req, res, next);
+//   }
+//   return next();
+// });
 
 // const serveInjectedHtml = (req, res) => {
 //   const html = injectUserIntoHtml(req, path.join(BUILD_DIR, "index.html"));
@@ -185,6 +197,8 @@ app.get("/strategy/*", (req, res) => {
   // res.send(html);
   res.sendFile(path.join(BUILD_DIR, "index.html"));
 });
+
+// app.use("/strategy", errorHandler);
 // Catch-all to serve React app for other routes under /strategy
 // app.get("/strategy/*", (req, res) => {
 //   console.log("wow");

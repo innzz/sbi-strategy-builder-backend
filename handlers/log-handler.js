@@ -6,6 +6,8 @@ import {
   sendErrorResponse,
   sendSuccessResponse,
 } from "../utils/send-status.js";
+import { writeUserLandingLogFileAsync } from "../helpers/logHelpers.js";
+import { userLandingMessagesFormats } from "../helpers/logMessaagesHelpers.js";
 
 export const createUserEntryLog = ({ req, params }) => {
   const now = new Date().toLocaleDateString();
@@ -19,35 +21,49 @@ export const createUserEntryLog = ({ req, params }) => {
   const device = detectDeviceFromReq(req);
   const url = `${protocol}://${hostHdr}${original}`;
   const formattedTimeString = formatReadableTimestamp();
+
+  const { uid } = params;
+
+  const {
+    REQUEST_STARTED,
+    LINE_SEPARATOR,
+    CLIENT_DETAILS_HEADING,
+    REQUEST_DETAILS,
+  } = userLandingMessagesFormats;
+  // writeUserLandingLogFileAsync({
+  //   data: REQUEST_STARTED.replaceAll("<<uid>>", uid),
+  //   newLines: [LINE_SEPARATOR,CLIENT_DETAILS_HEADING, REQUEST_DETAILS.replaceAll("<<device>>", device).replaceAll("<<formattedTimeString>>", formattedTimeString).replaceAll("<<uid>>", uid).replaceAll("<<hostHdr>>", hostHdr).replaceAll("<<hostname>>", hostname).replaceAll("<<original>>", original).replaceAll("<<clientIp>>", clientIp).replaceAll("<<origin>>", origin).replaceAll("<<referer>>", referer).replaceAll("<<url>>", url).replaceAll("<<params>>", JSON.stringify(params)), LINE_SEPARATOR],
+  // });
+
   // build the lines
-  const lines = [
-    `→ Incoming request:`,
-    `   • Device: ${device}`,
-    `   • Time: ${formattedTimeString}`,
-    `   • UID: ${params.uid || ""}`,
-    `   • Host header: ${hostHdr}`,
-    `   • req.hostname: ${hostname}`,
-    `   • req.originalUrl: ${original}`,
-    `   • Client IP: ${clientIp}`,
-    `   • Origin: ${origin}`,
-    `   • Referer: ${referer}`,
-    `   • URL: ${url}`,
-    `   • Params: ${JSON.stringify(params)}
-    ---------------------------------------------------
-    `,
-    "", // blank line between entries
-  ];
-  const logDir = path.join(process.cwd(), "logs");
-  const logPath = path.join(logDir, "user-entry.log");
-  // ensure folder exists
-  if (!fs.existsSync(logDir)) {
-    fs.mkdirSync(logDir, { recursive: true });
-  }
-  let existing = "";
-  if (fs.existsSync(logPath)) {
-    existing = fs.readFileSync(logPath, "utf-8");
-  }
-  fs.writeFileSync(logPath, lines.join("\n") + existing, "utf-8");
+  // const lines = [
+  //   `→ Incoming request:`,
+  //   `   • Device: ${device}`,
+  //   `   • Time: ${formattedTimeString}`,
+  //   `   • UID: ${params.uid || ""}`,
+  //   `   • Host header: ${hostHdr}`,
+  //   `   • req.hostname: ${hostname}`,
+  //   `   • req.originalUrl: ${original}`,
+  //   `   • Client IP: ${clientIp}`,
+  //   `   • Origin: ${origin}`,
+  //   `   • Referer: ${referer}`,
+  //   `   • URL: ${url}`,
+  //   `   • Params: ${JSON.stringify(params)}
+  //   ---------------------------------------------------
+  //   `,
+  //   "", // blank line between entries
+  // ];
+  // const logDir = path.join(process.cwd(), "logs");
+  // const logPath = path.join(logDir, "user-entry.log");
+  // // ensure folder exists
+  // if (!fs.existsSync(logDir)) {
+  //   fs.mkdirSync(logDir, { recursive: true });
+  // }
+  // let existing = "";
+  // if (fs.existsSync(logPath)) {
+  //   existing = fs.readFileSync(logPath, "utf-8");
+  // }
+  // fs.writeFileSync(logPath, lines.join("\n") + existing, "utf-8");
   // append to file
   // fs.appendFile(logPath, lines.join("\n"), (err) => {
   //   if (err) {
@@ -60,6 +76,43 @@ export const createUserEntryLog = ({ req, params }) => {
   //   // res.json({ success: true });
   //   return { success: true };
   // });
+};
+
+export const getClientDetailsFromReq = (req, res) => {
+  const hostHdr = req.get("Host") || "";
+  const hostname = req.hostname;
+  const original = req.originalUrl;
+  const clientIp = req.ip;
+  const origin = req.get("Origin") || "";
+  const referer = req.get("Referer") || "";
+  const protocol = req.protocol;
+  const device = detectDeviceFromReq(req);
+  const url = `${protocol}://${hostHdr}${original}`;
+  const formattedTimeString = formatReadableTimestamp();
+
+  const { uid } = res.locals.params;
+
+  const {
+    LINE_SEPARATOR,
+    CLIENT_DETAILS_HEADING,
+    REQUEST_DETAILS,
+  } = userLandingMessagesFormats;
+  writeUserLandingLogFileAsync({
+    data: CLIENT_DETAILS_HEADING,
+    newLines: [
+      REQUEST_DETAILS.replaceAll("<<device>>", device)
+        .replaceAll("<<uid>>", uid)
+        .replaceAll("<<hostHdr>>", hostHdr)
+        .replaceAll("<<hostname>>", hostname)
+        .replaceAll("<<original>>", original)
+        .replaceAll("<<clientIp>>", clientIp)
+        .replaceAll("<<origin>>", origin)
+        .replaceAll("<<referer>>", referer)
+        .replaceAll("<<url>>", url)
+        .replaceAll("<<params>>", JSON.stringify(res.locals.params)),
+      LINE_SEPARATOR,
+    ],
+  });
 };
 
 export const generateLogsForApiPayload = (req) => {
@@ -105,7 +158,7 @@ export const generateLogsForApiPayload = (req) => {
 };
 
 export const generateLogsMoengageInitialization = (req, res) => {
-  const { aliasId, uid, appId , cluster} = req.body;
+  const { aliasId, uid, appId, cluster } = req.body;
 
   const formattedTimeString = formatReadableTimestamp();
   const formatted = [
