@@ -19,3 +19,11 @@ export const userLandingMessagesFormats = {
   REQUEST_DETAILS: `• Device: <<device>>\n• UID: <<uid>>\n• Host header: <<hostHdr>>\n• req.hostname: <<hostname>>\n• req.originalUrl: <<original>>\n• Client IP: <<clientIp>>\n• Origin: <<origin>>\n• Referer: <<referer>>\n• URL: <<url>>\n• Params: <<params>>\n`,
    RESPONSE_DETAILS: `• Request Time: <<reqTime>>\n• Response Time: <<resTime>>\n• Duration: <<duration>>\n• Method: <<method>>\n• Status Code: <<statusCode>>\n• Status: <<status>>\n`,
 };
+
+export const userEntryLogMessagesFormat = {
+  APP_INITIALISED: "APP Initialialised Successfully for User => "
+}
+
+export const moengageLogMessagesFormat = {
+  MOENGAGE_INITIALISED: "MOENGAGE Initialialised Successfully for User => "
+}

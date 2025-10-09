@@ -69,6 +69,75 @@ export function writeUserLandingLogFileAsync({
   }
 }
 
+export function writeMoenagegInitialisationLogFile({
+  data = "",
+  currentTime = new Date(),
+  // directoryPath = process.env.LOGS_DIRECTORY_PATH,
+  fileName = "/moenagage-initialisation.log",
+  newLines = [],
+  prevLines = [],
+}) {
+  const filePath = getLogFilePath(fileName);
+  const formattedTime = getFormattedTime(currentTime);
+  const content = [
+    ...prevLines,
+    `[${formattedTime}] => ${data}\n`,
+    ...newLines,
+  ];
+  try {
+    fs.appendFileSync(filePath, content.join(""), "utf8");
+    // console.log(`✅ Log written to ${filePath}`);
+  } catch (err) {
+    console.error("Error writing file:", err);
+  }
+}
+
+export function writeUserEntryLogFile({
+  data = "",
+  currentTime = new Date(),
+  // directoryPath = process.env.LOGS_DIRECTORY_PATH,
+  fileName = "/user-entry.log",
+  newLines = [],
+  prevLines = [],
+}) {
+  const filePath = getLogFilePath(fileName);
+  const formattedTime = getFormattedTime(currentTime);
+  const content = [
+    ...prevLines,
+    `[${formattedTime}] => ${data}\n`,
+    ...newLines,
+  ];
+  try {
+    fs.appendFileSync(filePath, content.join(""), "utf8");
+    // console.log(`✅ Log written to ${filePath}`);
+  } catch (err) {
+    console.error("Error writing file:", err);
+  }
+}
+
+export function writeUIErrorLogFile({
+  data = "",
+  currentTime = new Date(),
+  // directoryPath = process.env.LOGS_DIRECTORY_PATH,
+  fileName = "/ui-errors.log",
+  newLines = [],
+  prevLines = [],
+}) {
+  const filePath = getLogFilePath(fileName);
+  const formattedTime = getFormattedTime(currentTime);
+  const content = [
+    ...prevLines,
+    `[${formattedTime}] => ${data}\n`,
+    ...newLines,
+  ];
+  try {
+    fs.appendFileSync(filePath, content.join(""), "utf8");
+    // console.log(`✅ Log written to ${filePath}`);
+  } catch (err) {
+    console.error("Error writing file:", err);
+  }
+}
+
 export function cronToHumanReadable(cronExp) {
   const [minute, hour, dayOfMonth, month, dayOfWeek] = cronExp
     .trim()

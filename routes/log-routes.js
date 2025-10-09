@@ -5,11 +5,14 @@ import {
   createLog,
   createUiErrorLogs,
 } from "../controllers/log-controller.js";
-import { generateLogsMoengageInitialization, generateUserLandingLogs } from "../handlers/log-handler.js";
+import {
+  generateLogsMoengageInitialization,
+  generateUserEntryLogs,
+} from "../handlers/log-handler.js";
 const router = express.Router();
 router.post("/", createLog);
 router.post("/create-api-payload-log", createApiPayloadLogs);
 router.post("/ui-errors", createUiErrorLogs);
 router.post("/moengage", generateLogsMoengageInitialization);
-router.post("/landing", generateUserLandingLogs);
+router.post("/landing", generateUserEntryLogs);
 export default router;

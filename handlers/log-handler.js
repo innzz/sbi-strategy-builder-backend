@@ -1,13 +1,24 @@
 import path from "path";
 import fs from "fs";
 import { detectDeviceFromReq } from "../helpers/commonHelpers.js";
-import { formatReadableTimestamp } from "../helpers/dateHelpers.js";
+import {
+  formatReadableTimestamp,
+  getFormattedTime,
+} from "../helpers/dateHelpers.js";
 import {
   sendErrorResponse,
   sendSuccessResponse,
 } from "../utils/send-status.js";
-import { writeUserLandingLogFileAsync } from "../helpers/logHelpers.js";
-import { userLandingMessagesFormats } from "../helpers/logMessaagesHelpers.js";
+import {
+  writeMoenagegInitialisationLogFile,
+  writeUserEntryLogFile,
+  writeUserLandingLogFileAsync,
+} from "../helpers/logHelpers.js";
+import {
+  moengageLogMessagesFormat,
+  userEntryLogMessagesFormat,
+  userLandingMessagesFormats,
+} from "../helpers/logMessaagesHelpers.js";
 
 export const createUserEntryLog = ({ req, params }) => {
   const now = new Date().toLocaleDateString();
@@ -92,11 +103,8 @@ export const getClientDetailsFromReq = (req, res) => {
 
   const { uid } = res.locals.params;
 
-  const {
-    LINE_SEPARATOR,
-    CLIENT_DETAILS_HEADING,
-    REQUEST_DETAILS,
-  } = userLandingMessagesFormats;
+  const { LINE_SEPARATOR, CLIENT_DETAILS_HEADING, REQUEST_DETAILS } =
+    userLandingMessagesFormats;
   writeUserLandingLogFileAsync({
     data: CLIENT_DETAILS_HEADING,
     newLines: [
@@ -160,22 +168,10 @@ export const generateLogsForApiPayload = (req) => {
 export const generateLogsMoengageInitialization = (req, res) => {
   const { aliasId, uid, appId, cluster } = req.body;
 
-  const formattedTimeString = formatReadableTimestamp();
-  const formatted = [
-    `UID:${uid} || ALIAS-ID: ${aliasId} || APP-ID: ${appId} || CLUSTER: ${cluster} || DATE: ${formattedTimeString}
-`,
-  ];
-
-  const logDir = path.join(process.cwd(), "logs");
-  const logFile = path.join(logDir, "moengage-initialisation.log");
-
   try {
-    if (!fs.existsSync(logDir)) fs.mkdirSync(logDir, { recursive: true });
-    let existing = "";
-    if (fs.existsSync(logFile)) {
-      existing = fs.readFileSync(logFile, "utf-8");
-    }
-    fs.writeFileSync(logFile, formatted + existing, "utf-8");
+    const formattedTimeString = getFormattedTime();
+    const formatted = `${moengageLogMessagesFormat.MOENGAGE_INITIALISED}UID:${uid} || ALIAS-ID: ${aliasId} || APP-ID: ${appId} || CLUSTER: ${cluster} || DATE: ${formattedTimeString}`;
+    writeMoenagegInitialisationLogFile({ data: formatted });
     return sendSuccessResponse(
       res,
       { success: true },
@@ -188,25 +184,13 @@ export const generateLogsMoengageInitialization = (req, res) => {
   }
 };
 
-export const generateUserLandingLogs = (req, res) => {
+export const generateUserEntryLogs = (req, res) => {
   const { uid } = req.body;
 
-  const formattedTimeString = formatReadableTimestamp();
-  const formatted = [
-    `UID:${uid} || DATE: ${formattedTimeString}
-`,
-  ];
-
-  const logDir = path.join(process.cwd(), "logs");
-  const logFile = path.join(logDir, "user-landing.log");
-
   try {
-    if (!fs.existsSync(logDir)) fs.mkdirSync(logDir, { recursive: true });
-    let existing = "";
-    if (fs.existsSync(logFile)) {
-      existing = fs.readFileSync(logFile, "utf-8");
-    }
-    fs.writeFileSync(logFile, formatted + existing, "utf-8");
+    const formattedTimeString = getFormattedTime();
+    const formatted = `${userEntryLogMessagesFormat.APP_INITIALISED}UID:${uid} || DATE: ${formattedTimeString}`;
+    writeUserEntryLogFile({ data: formatted });
     return sendSuccessResponse(
       res,
       { success: true },

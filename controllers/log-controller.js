@@ -9,10 +9,13 @@ import {
   createUserEntryLog,
   generateLogsForApiPayload,
 } from "../handlers/log-handler.js";
-import { formatReadableTimestamp } from "../helpers/dateHelpers.js";
+import {
+  getFormattedTime,
+} from "../helpers/dateHelpers.js";
 import { HealthVar } from "../store/HealthVar.js";
 import { latencyTracker } from "../utils/latencyTracker.js";
 import { error } from "console";
+import { writeUIErrorLogFile } from "../helpers/logHelpers.js";
 // export const createLog = (req, res) => {
 //   const { url, params } = req.body;
 //   const logsDir = path.join(process.cwd(), "logs"); // <-- logs folder in project root
@@ -158,37 +161,23 @@ export const createApiPayloadLogs = (req, res) => {
 };
 
 export const createUiErrorLogs = (req, res) => {
-  const { message, sourcePage, stack } = req.body;
-
-  const formattedTimeString = formatReadableTimestamp();
-  const formatted = `
-→ UI Error Captured:
-• Time:      ${formattedTimeString}
-• Page:      ${sourcePage}
-• Message:   ${message}
-• Stack:
-${stack?.trim() || "N/A"}
----------------------------------------------------
-`;
-
-  const logDir = path.join(process.cwd(), "logs");
-  const logFile = path.join(logDir, "ui-errors.log");
-  // if (!fs.existsSync(logDir)) fs.mkdirSync(logDir);
-  // fs.appendFile(logFile, formatted, (err) => {
-  //   if (err) {
-  //     console.error("Failed to write UI error log:", err);
-  //     return res.status(500).json({ success: false });
-  //   }
-  //   res.json({ success: true });
-  // });
-
   try {
-    if (!fs.existsSync(logDir)) fs.mkdirSync(logDir, { recursive: true });
-    let existing = "";
-    if (fs.existsSync(logFile)) {
-      existing = fs.readFileSync(logFile, "utf-8");
-    }
-    fs.writeFileSync(logFile, formatted + existing, "utf-8");
+    const { message, sourcePage, stack, uid, auth } = req.body;
+  
+    const formattedTimeString = getFormattedTime();
+    const formatted = `UI Error Captured For UID: ${uid}
+        • Auth:      ${auth}
+        • Time:      ${formattedTimeString}
+        • Page:      ${sourcePage}
+        • Message:   ${message}
+        • Stack:
+        ${stack?.trim() || "N/A"}
+  -----------------------------------------------------------------------------------------
+  `;
+
+    writeUIErrorLogFile({
+      data: formatted,
+    });
     // res.status(200).json({ success: true });
     return sendSuccessResponse(
       res,
