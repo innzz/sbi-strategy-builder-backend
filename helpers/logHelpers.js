@@ -3,6 +3,8 @@ import { getFormattedTime } from "./dateHelpers.js";
 import { ServerIntializeLogFilePath } from "./ServerIntializeMessages.js";
 import { ConfigureEnvInFile } from "./configHelpers.js";
 import path from "node:path";
+import os from "os";
+import pidusage from "pidusage";
 
 ConfigureEnvInFile();
 
@@ -176,4 +178,21 @@ export function cronToHumanReadable(cronExp) {
   let monthPart = month === "*" ? "every month" : `in month ${month}`;
 
   return `Runs at ${time}, ${dayPart}, ${monthPart}.`;
+}
+
+export async function getProcessUsage() {
+  const stats = await pidusage(process.pid);
+
+  // stats.cpu → CPU usage (%) of your Node process
+  // stats.memory → RAM usage in bytes
+
+  // Convert memory to percentage (optional)
+  const totalMem = os.totalmem();
+  const ramUsagePercent = ((stats.memory / totalMem) * 100).toFixed(2);
+
+  return {
+    cpuUsage: Number(stats.cpu.toFixed(2)), // CPU usage in %
+    ramUsage: Number(ramUsagePercent), // RAM usage in %
+    rawMemoryMB: (stats.memory / 1024 / 1024).toFixed(2), // Memory in MB
+  };
 }

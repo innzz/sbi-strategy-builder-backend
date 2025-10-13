@@ -9,13 +9,12 @@ import {
   createUserEntryLog,
   generateLogsForApiPayload,
 } from "../handlers/log-handler.js";
-import {
-  getFormattedTime,
-} from "../helpers/dateHelpers.js";
+import { getFormattedTime } from "../helpers/dateHelpers.js";
 import { HealthVar } from "../store/HealthVar.js";
 import { latencyTracker } from "../utils/latencyTracker.js";
 import { error } from "console";
 import { writeUIErrorLogFile } from "../helpers/logHelpers.js";
+import { getProcessUsage } from "../helpers/logHelpers.js";
 // export const createLog = (req, res) => {
 //   const { url, params } = req.body;
 //   const logsDir = path.join(process.cwd(), "logs"); // <-- logs folder in project root
@@ -163,7 +162,7 @@ export const createApiPayloadLogs = (req, res) => {
 export const createUiErrorLogs = (req, res) => {
   try {
     const { message, sourcePage, stack, uid, auth } = req.body;
-  
+
     const formattedTimeString = getFormattedTime();
     const formatted = `UI Error Captured For UID: ${uid}
         • Auth:      ${auth}
@@ -195,8 +194,8 @@ export const createUiErrorLogs = (req, res) => {
 export const getHealth = async (req, res) => {
   try {
     // HealthVar.APIDetails = {};
-    // console.log({ req });
-    // throw error("api failed");
+    const usage = await getProcessUsage(); // this gives us ram and cpu usage in this format (  { cpuUsage: 0, ramUsage: 3, rawMemoryMB: '470.55' }  )
+    // console.log("PID", process.pid);
     return sendSuccessResponse(
       res,
       {
@@ -206,6 +205,7 @@ export const getHealth = async (req, res) => {
         // API_MONITORING: HealthVar.APIDetails,
         API_MONITORING: latencyTracker.trackers,
         SERVER_CONFIG: HealthVar.SERVER_CONFIG,
+        APP_USAGE: usage,
         // ROUTES_MAP: HealthVar.AllAPIEndPoints,
         // LOG_FILES_META_DATA: HealthVar.AllLogFilesDetails,
       },
