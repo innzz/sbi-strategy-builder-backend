@@ -13,8 +13,10 @@ export const getLogDirectoryPath = () => {
   const baseLogDirectoryPath = process.env.LOGS_DIRECTORY_PATH;
 
   //YYYY-MM-DD
-  // const today = new Date().toISOString().split("T")[0];
-  const today = getServerUpTime().toISOString().split("T")[0];
+  let today = new Date().toISOString().split("T")[0];
+  if (getServerUpTime()) {
+    today = getServerUpTime().toISOString().split("T")[0];
+  }
 
   const dailyDirectoryPath = path.join(baseLogDirectoryPath, today);
 
