@@ -220,7 +220,6 @@ const returnFilesDataOfExhange = async ({
   exchange,
   directoryPath,
 }) => {
-  console.log("filesReadingSource", filesReadingSource);
   let allFilesDataOfExhange = {};
   await Promise.all(
     filesReadingSource.map(async (file) => {

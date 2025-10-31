@@ -42,6 +42,7 @@ import {
 import { AllServerMessages } from "./helpers/ServerIntializeMessages.js";
 import { HealthVar } from "./store/HealthVar.js";
 import { shutdownAppScheduler } from "./utils/scheduler.js";
+import { getServerUpTime, setServerUpTime } from "./store/GlobalVar.js";
 // Below code has been added start from below line started on 07/10/25 by paras to generate Logs
 
 // Code ended here by from below line started on 07/10/25 by paras to generate Logs
@@ -84,9 +85,6 @@ try {
   const BOD_Directorypath = process.env.BOD_DIRECTORY_PATH;
   // readLatestFilesAndStoreFilesInDictionaryFormat(BOD_Directorypath);
 
-  // ********** new code to read the logs files for health monitiong by paras on 22-08-2025 *********
-  const LogFolderPath = getLogDirectoryPath();
-  readFolderContents(LogFolderPath);
   // code ended here by *********** paras  on 22-08-2025 ************
 
   // This below function will read the Company Logos Folder  and will create a object with key will be starting name of file and value will be path of the file
@@ -168,14 +166,20 @@ try {
   const server = app.listen(port, () => {
     // const currentTime = getFormattedTime(new Date());
     // Above line commented by inzamam as getFormattedTime was returning string date but below function need date object
-    const currentTime = new Date();
+    // const currentTime = new Date();
+    setServerUpTime(new Date());
+    const SERVER_UP_TIME = getServerUpTime();
     const formattedMessage = `${AllServerMessages.sepratorLine}
-                                                    ${AllServerMessages.serverStrateMessage} ${currentTime}
+                                                    ${AllServerMessages.serverStrateMessage} ${SERVER_UP_TIME}
                             ${AllServerMessages.sepratorLine}
   `;
-    writeServerIntializeLogFileAsync(formattedMessage, currentTime);
-    HealthVar.SERVER_CONFIG.serverStartTiming = getFormattedTime(currentTime);
+    writeServerIntializeLogFileAsync(formattedMessage, SERVER_UP_TIME);
+    HealthVar.SERVER_CONFIG.serverStartTiming =
+      getFormattedTime(SERVER_UP_TIME);
     readLatestFilesAndStoreFilesInDictionaryFormat(BOD_Directorypath);
+    // ********** new code to read the logs files for health monitiong by paras on 22-08-2025 *********
+    const LogFolderPath = getLogDirectoryPath();
+    readFolderContents(LogFolderPath);
     console.log(`Server running on http://localhost:${port}`);
   });
 

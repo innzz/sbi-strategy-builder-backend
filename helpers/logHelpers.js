@@ -5,6 +5,7 @@ import { ConfigureEnvInFile } from "./configHelpers.js";
 import path from "node:path";
 import os from "os";
 import pidusage from "pidusage";
+import { getServerUpTime } from "../store/GlobalVar.js";
 
 ConfigureEnvInFile();
 
@@ -12,7 +13,8 @@ export const getLogDirectoryPath = () => {
   const baseLogDirectoryPath = process.env.LOGS_DIRECTORY_PATH;
 
   //YYYY-MM-DD
-  const today = new Date().toISOString().split("T")[0];
+  // const today = new Date().toISOString().split("T")[0];
+  const today = getServerUpTime().toISOString().split("T")[0];
 
   const dailyDirectoryPath = path.join(baseLogDirectoryPath, today);
 
